@@ -12,28 +12,9 @@ export async function getFile(fileId: number, userId: number) {
     .limit(1)
     .then((rows) => rows[0] || null);
 
-  if (!file) {
-    // Additional logging to help debug
-    const fileWithoutUserCheck = await db
-      .select()
-      .from(files)
-      .where(eq(files.id, fileId))
-      .limit(1)
-      .then((rows) => rows[0] || null);
-
-    if (fileWithoutUserCheck) {
-      console.log(
-        `File ${fileId} exists but belongs to user ${fileWithoutUserCheck.userId}, not ${userId}`
-      );
-    } else {
-      console.log(`File ${fileId} does not exist at all`);
-    }
-
-    throw new Error("File not found");
-  }
-
   return file;
 }
+
 export async function getFileByKey(key: string, userId: number) {
   const file = await db
     .select()
@@ -57,8 +38,13 @@ export async function getFiles(userId: UserId) {
   return userFiles;
 }
 
-export async function deleteFile(id: number) {
-  await db.delete(files).where(eq(files.id, id));
+export async function deleteFile(id: number, userId: number) {
+  const deleted = await db
+    .delete(files)
+    .where(and(eq(files.id, id), eq(files.userId, userId)))
+    .returning({ id: files.id });
+
+  return deleted[0] ?? null;
 }
 
 export async function updateFileStatus(fileId: number, status: UploadStatus) {
@@ -89,10 +75,6 @@ export async function createFile(
   fileName: string,
   size: number
 ) {
-  console.log(
-    `Creating file for userId: ${userId}, key: ${key}, fileName: ${fileName}`
-  );
-
   const [file] = await db
     .insert(files)
     .values({
@@ -101,7 +83,7 @@ export async function createFile(
       url: key
         ? `https://uploadthing-prod.s3.us-west-2.amazonaws.com/${key}`
         : "",
-      status: "processing" as UploadStatus, // Set to processing initially
+      status: "processing" as UploadStatus,
       fileName: fileName,
       mimeType: "application/pdf",
       size: size,
@@ -109,7 +91,6 @@ export async function createFile(
     })
     .returning();
 
-  console.log(`Created file:`, file);
   revalidatePath("/dashboard");
   return file;
 }

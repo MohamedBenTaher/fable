@@ -58,8 +58,6 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
 
   const { mutate: sendMessage } = useMutation({
     mutationFn: async ({ message }: { message: string }) => {
-      console.log(`Sending message to file ${fileId}:`, message);
-
       const response = await fetch(`/api/files/${fileId}/messages`, {
         method: "POST",
         body: JSON.stringify({
@@ -182,8 +180,6 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
             // If not JSON, treat as plain text
             accResponse += chunkValue;
           }
-
-          console.log(`Received chunk: ${chunkValue}`);
 
           // append chunk to the actual message
           queryClient.setQueryData(

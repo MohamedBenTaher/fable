@@ -42,7 +42,6 @@ function Navbar() {
             | null
             | undefined
         ) => {
-          console.log("userData", userData);
           if (
             userData &&
             typeof userData.id === "number" &&

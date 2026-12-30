@@ -14,7 +14,7 @@ export async function fetchGroqResponse(prompt: string): Promise<string> {
           content: prompt,
         },
       ],
-      model: "llama3-8b-8192",
+      model: env.GROQ_MODEL,
       temperature: 0.7,
       max_tokens: 1000,
     });

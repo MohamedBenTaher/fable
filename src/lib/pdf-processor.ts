@@ -55,7 +55,6 @@ export async function extractAndEmbedPDF(fileId: number, fileKey: string) {
       }
 
       console.log(`Extracted ${text.length} characters from PDF`);
-      console.log(`First 200 characters: ${text.substring(0, 200)}...`);
 
       // Split text into chunks
       const chunks = splitTextIntoChunks(text, 800, 150);

@@ -175,9 +175,7 @@ export default function PricingPage() {
     }
 
     if (tierName === "Enterprise") {
-      // Handle enterprise contact
-      window.location.href =
-        "mailto:enterprise@fable.com?subject=Enterprise Plan Inquiry";
+      window.location.href = "https://github.com/MohamedBenTaher/fable/issues";
       return;
     }
 
@@ -478,8 +476,7 @@ export default function PricingPage() {
                 Do you offer discounts for students or nonprofits?
               </h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm">
-                Yes! We offer special pricing for educational institutions and
-                nonprofits. Contact us for more information.
+                Paid plans are unfinished. Questions can go to GitHub issues.
               </p>
             </div>
           </div>

@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import { deleteFile, getFile } from "@/data-access/files";
+import { getCurrentUser } from "@/lib/session";
+import { parsePositiveInt } from "@/lib/file-ownership";
 
-// Use 'DELETE' as a named export
 export async function DELETE(req: Request) {
   try {
-    const { fileId } = await req.json();
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const fileId = parsePositiveInt(body?.fileId);
 
     if (!fileId) {
       return NextResponse.json(
@@ -13,7 +20,10 @@ export async function DELETE(req: Request) {
       );
     }
 
-    await deleteFile(fileId);
+    const deleted = await deleteFile(fileId, user.id);
+    if (!deleted) {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
 
     return NextResponse.json(
       { message: "File deleted successfully" },
@@ -28,21 +38,27 @@ export async function DELETE(req: Request) {
   }
 }
 
-// New GET method to fetch a file by its ID and user ID
 export async function GET(req: Request) {
   try {
-    const url = new URL(req.url);
-    const fileId = url.searchParams.get("fileId");
-    const userId = url.searchParams.get("userId");
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    if (!fileId || !userId) {
+    const url = new URL(req.url);
+    const fileId = parsePositiveInt(url.searchParams.get("fileId"));
+
+    if (!fileId) {
       return NextResponse.json(
-        { error: "File ID and User ID are required" },
+        { error: "File ID is required" },
         { status: 400 }
       );
     }
 
-    const file = await getFile(Number(fileId), Number(userId));
+    const file = await getFile(fileId, user.id);
+    if (!file) {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
 
     return NextResponse.json(file, { status: 200 });
   } catch (error) {

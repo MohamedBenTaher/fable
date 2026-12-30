@@ -222,28 +222,17 @@ export default function PrivacyPolicyPage() {
             <div className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-6 rounded-lg">
               <p className="text-gray-700 dark:text-gray-300 mb-4">
                 If you have questions about this Privacy Policy or wish to
-                exercise your rights, please contact us:
+                exercise your rights, open an issue on{" "}
+                <a
+                  href="https://github.com/MohamedBenTaher/fable/issues"
+                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub
+                </a>
+                .
               </p>
-              <div className="text-gray-700 dark:text-gray-300">
-                <p>
-                  <strong className="text-gray-900 dark:text-white">
-                    Email:
-                  </strong>{" "}
-                  privacy@fable.com
-                </p>
-                <p>
-                  <strong className="text-gray-900 dark:text-white">
-                    Address:
-                  </strong>{" "}
-                  Fable Privacy Team, 123 Tech Street, San Francisco, CA 94105
-                </p>
-                <p>
-                  <strong className="text-gray-900 dark:text-white">
-                    Response Time:
-                  </strong>{" "}
-                  We respond to privacy requests within 30 days
-                </p>
-              </div>
             </div>
           </section>
         </div>

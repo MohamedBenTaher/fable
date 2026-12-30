@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mail, Github, Twitter, Linkedin } from "lucide-react";
+import { Github } from "lucide-react";
+import { githubIssuesUrl, githubRepoUrl } from "@/app-config";
 
 export default function Footer() {
   return (
@@ -19,32 +20,13 @@ export default function Footer() {
             </div>
             <div className="flex space-x-4">
               <a
-                href="#"
-                className="text-gray-400 dark:text-gray-500 hover:text-white dark:hover:text-gray-300 transition-colors"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 dark:text-gray-500 hover:text-white dark:hover:text-gray-300 transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
+                href={githubRepoUrl}
                 className="text-gray-400 dark:text-gray-500 hover:text-white dark:hover:text-gray-300 transition-colors"
                 aria-label="GitHub"
+                target="_blank"
+                rel="noreferrer"
               >
                 <Github className="h-5 w-5" />
-              </a>
-              <a
-                href="mailto:support@fable.com"
-                className="text-gray-400 dark:text-gray-500 hover:text-white dark:hover:text-gray-300 transition-colors"
-                aria-label="Email"
-              >
-                <Mail className="h-5 w-5" />
               </a>
             </div>
           </div>
@@ -118,10 +100,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="#"
+                  href={githubIssuesUrl}
                   className="text-gray-400 dark:text-gray-500 hover:text-white dark:hover:text-gray-300 transition-colors"
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  Contact
+                  GitHub issues
                 </Link>
               </li>
             </ul>

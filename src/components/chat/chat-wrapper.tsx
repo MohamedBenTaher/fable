@@ -14,8 +14,6 @@ interface ChatWrapperProps {
 }
 
 const ChatWrapper = ({ file, isSubscribed }: ChatWrapperProps) => {
-  console.log("file", file);
-
   if (!file || file.status === "pending")
     return (
       <div className="relative min-h-full bg-gray-50 dark:bg-gray-950 flex divide-y divide-gray-200 dark:divide-gray-700 flex-col justify-between gap-2 transition-colors">

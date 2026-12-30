@@ -424,22 +424,17 @@ export default function SecurityPage() {
           Security Questions or Concerns?
         </h3>
         <p className="text-gray-600 dark:text-gray-400 mb-6">
-          Our security team is here to address any questions about our security
-          practices.
+          Report security questions or vulnerabilities by opening an issue on{" "}
+          <a
+            href="https://github.com/MohamedBenTaher/fable/issues"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+          .
         </p>
-        <div className="space-y-2 text-gray-700 dark:text-gray-300">
-          <p>
-            <strong>Security Email:</strong> security@fable.com
-          </p>
-          <p>
-            <strong>Response Time:</strong> Within 24 hours for security
-            inquiries
-          </p>
-          <p>
-            <strong>Vulnerability Reports:</strong> We offer a responsible
-            disclosure program
-          </p>
-        </div>
       </div>
     </MaxWidthWrapper>
   );

@@ -5,7 +5,10 @@ import { fetchGroqResponse } from "@/lib/groq";
 import { StreamingTextResponse } from "ai";
 import { getFile } from "@/data-access/files";
 import { createMessage, getMessagesByFileUser } from "@/data-access/messages";
-import { createConversation } from "@/data-access/conversations";
+import {
+  createConversation,
+  getConversation,
+} from "@/data-access/conversations";
 import { getOrCreateCollection } from "@/lib/chroma";
 import { getEmbeddings } from "@/lib/embeddings";
 import { IncludeEnum } from "chromadb";
@@ -26,14 +29,22 @@ export const POST = async (
     const { fileId } = params;
     const { message, conversationId } = SendMessageValidator.parse(body);
 
-    console.log(`Processing message for file ${fileId}: "${message}"`);
-
     const file = await getFile(Number(fileId), userId);
     if (!file) {
       return new Response("Not found", { status: 404 });
     }
 
     let currentConversationId = conversationId;
+
+    if (currentConversationId) {
+      const conversation = await getConversation(
+        currentConversationId,
+        userId
+      );
+      if (!conversation) {
+        return new Response("Not found", { status: 404 });
+      }
+    }
 
     // Create a new conversation if none exists
     if (!currentConversationId) {
@@ -126,7 +137,6 @@ export const POST = async (
             console.log(
               `Found ${relevantDocs.length} relevant chunks, context length: ${context.length}`
             );
-            console.log(`Context preview: ${context.substring(0, 200)}...`);
           } else {
             console.warn(
               "No relevant chunks found based on similarity threshold"

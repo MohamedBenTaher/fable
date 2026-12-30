@@ -3,6 +3,7 @@ import { env } from "@/env";
 import { db } from "@/db";
 import { subscriptions, users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { verifyPaddleWebhookSignature } from "@/lib/paddle-webhook";
 interface PaddleEventData {
   id: string;
   status: string;
@@ -29,16 +30,32 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.text();
     const signature = request.headers.get("paddle-signature");
+    const secret = env.PADDLE_WEBHOOK_ENDPOINT_SECRET;
 
-    if (!signature) {
-      return new NextResponse("Missing signature", { status: 400 });
+    const verification = verifyPaddleWebhookSignature({
+      rawBody: body,
+      signatureHeader: signature,
+      secret,
+    });
+
+    if (!verification.ok) {
+      switch (verification.reason) {
+        case "missing_secret":
+          console.error("Paddle webhook secret is not configured");
+          return new NextResponse("Webhook secret is not configured", {
+            status: 500,
+          });
+        case "missing_signature":
+          return new NextResponse("Missing signature", { status: 400 });
+        case "stale_timestamp":
+        case "invalid_signature":
+          return new NextResponse("Invalid signature", { status: 401 });
+        default: {
+          const exhaustive: never = verification.reason;
+          return exhaustive;
+        }
+      }
     }
-
-    // Note: In a real implementation, you would use proper signature verification
-    // For now, we'll just check if the webhook endpoint secret is present
-    // You should implement proper HMAC-SHA256 verification here
-
-    console.log("Received Paddle webhook:", body);
 
     const event = JSON.parse(body);
 

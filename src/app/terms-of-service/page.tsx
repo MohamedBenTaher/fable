@@ -364,21 +364,18 @@ export default function TermsOfServicePage() {
             </h2>
             <div className="bg-gray-50 p-6 rounded-lg">
               <p className="text-gray-700 mb-4">
-                If you have questions about these Terms of Service, please
-                contact us:
+                If you have questions about these Terms of Service, open an
+                issue on{" "}
+                <a
+                  href="https://github.com/MohamedBenTaher/fable/issues"
+                  className="text-blue-600 hover:underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub
+                </a>
+                .
               </p>
-              <div className="text-gray-700">
-                <p>
-                  <strong>Email:</strong> legal@fable.com
-                </p>
-                <p>
-                  <strong>Address:</strong> Fable Legal Team, 123 Tech Street,
-                  San Francisco, CA 94105
-                </p>
-                <p>
-                  <strong>Phone:</strong> +1 (555) 123-4567
-                </p>
-              </div>
             </div>
           </section>
 
