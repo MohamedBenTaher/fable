@@ -1,9 +1,9 @@
 import { db } from "@/db";
 import { User, accounts, users } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { UserId } from "@/use-cases/types";
 import { getAccountByUserId } from "@/data-access/accounts";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, verifyPasswordHash } from "@/lib/password";
 
 // const MAGIC_LINK_TOKEN_TTL = 1000 * 60 * 5; // 5 min
 
@@ -20,16 +20,13 @@ export async function getUser(userId: UserId) {
 }
 
 export async function createUser(email: string) {
-  console.log("createUser: Start");
-
   const [user] = await db
     .insert(users)
     .values({
-      email: email, // Ensure the email field is correctly assigned
+      email: email,
     })
     .returning();
 
-  console.log("createUser: End", user);
   return user;
 }
 
@@ -57,20 +54,16 @@ export async function verifyPassword(email: string, plainTextPassword: string) {
   const user = await getUserByEmail(email);
 
   if (!user) {
-    console.log("verifyPassword: User not found");
     return false;
   }
 
   const account = await getAccountByUserId(user.id);
 
   if (!account) {
-    console.log("verifyPassword: Account not found");
     return false;
   }
 
-  // Check if account type is email
   if (account.accountType !== "email") {
-    console.log("verifyPassword: Account is not email type");
     return false;
   }
 
@@ -78,25 +71,32 @@ export async function verifyPassword(email: string, plainTextPassword: string) {
   const savedPassword = account.password;
 
   if (!salt || !savedPassword) {
-    console.log("verifyPassword: Missing salt or password");
     return false;
   }
 
-  const hash = await hashPassword(plainTextPassword, salt);
-  const isValid = account.password === hash;
-  console.log("verifyPassword: Password verification result:", isValid);
-  return isValid;
+  const { valid, needsRehash } = await verifyPasswordHash(
+    plainTextPassword,
+    salt,
+    savedPassword
+  );
+
+  if (valid && needsRehash) {
+    const upgradedHash = await hashPassword(plainTextPassword, salt);
+    await db
+      .update(accounts)
+      .set({ password: upgradedHash })
+      .where(and(eq(accounts.userId, user.id), eq(accounts.accountType, "email")));
+  }
+
+  return valid;
 }
 
 export async function getUserByEmail(email: string) {
-  console.log("getUserByEmail: Start");
-
   try {
     const user = await db.query.users.findFirst({
       where: eq(users.email, email),
     });
 
-    console.log("getUserByEmail: End", user);
     return user;
   } catch (error) {
     console.error("getUserByEmail: Error", error);

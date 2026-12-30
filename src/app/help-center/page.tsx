@@ -256,9 +256,8 @@ export default function HelpCenterPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 dark:text-gray-400">
-                Fable supports PDF files, Word documents (.docx), PowerPoint
-                presentations (.pptx), and text files (.txt). We&apos;re
-                continuously adding support for more formats.
+                Fable currently supports PDF files only. Word documents,
+                PowerPoint presentations, and text files are not supported.
               </p>
             </CardContent>
           </Card>
@@ -293,9 +292,8 @@ export default function HelpCenterPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 dark:text-gray-400">
-                Yes, you can cancel your subscription at any time from your
-                account settings. Your access will continue until the end of
-                your current billing period.
+                Paid subscriptions are unfinished in this personal project, so
+                there is no active billing flow to cancel yet.
               </p>
             </CardContent>
           </Card>
@@ -308,9 +306,8 @@ export default function HelpCenterPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 dark:text-gray-400">
-                Free accounts can upload documents up to 10MB. Pro and
-                Enterprise plans support documents up to 100MB. For larger
-                files, please contact our support team.
+                PDF uploads are limited to 4MB. Larger files are rejected by
+                the upload handler.
               </p>
             </CardContent>
           </Card>
@@ -323,13 +320,13 @@ export default function HelpCenterPage() {
           Still need help?
         </h3>
         <p className="text-gray-600 dark:text-gray-400 mb-6">
-          Our support team is here to help you with any questions or issues.
+          Open a GitHub issue if you still need help with setup or a bug.
         </p>
         <Link
           href="/support"
           className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
         >
-          Contact Support
+          Get help
         </Link>
       </div>
     </MaxWidthWrapper>

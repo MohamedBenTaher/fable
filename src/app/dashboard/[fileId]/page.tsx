@@ -3,7 +3,7 @@ import { ChatContextProvider } from "@/components/chat/chat-context";
 import PdfRenderer from "@/components/pdf-renderer";
 import { getFile } from "@/data-access/files";
 import { getCurrentUser } from "@/lib/session";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import React from "react";
 
 interface PageProps {
@@ -21,6 +21,9 @@ async function Page({ params }: PageProps) {
   }
 
   const file = await getFile(Number(fileId), user.id);
+  if (!file) {
+    notFound();
+  }
 
   return (
     <div className="flex-1 justify-between flex flex-col h-[calc(100vh-3.5rem)] bg-gray-50 dark:bg-gray-950 transition-colors">

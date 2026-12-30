@@ -1,0 +1,17 @@
+Object.assign(process.env, { NODE_ENV: "test" });
+process.env.HOST_NAME = "http://localhost:3000";
+process.env.DATABASE_URL = "postgresql://postgres:password@localhost:5432/fable";
+process.env.POSTGRES_DB = "fable";
+process.env.POSTGRES_USER = "postgres";
+process.env.POSTGRES_PASSWORD = "password";
+process.env.GROQ_API_KEY = "test-groq-key";
+process.env.GROQ_MODEL = "openai/gpt-oss-20b";
+process.env.UPLOADTHING_TOKEN = "test-uploadthing-token";
+process.env.EMAIL_SERVER_HOST = "smtp.example.com";
+process.env.EMAIL_SERVER_PORT = "587";
+process.env.PADDLE_API_KEY = "test-paddle-key";
+process.env.PADDLE_WEBHOOK_ENDPOINT_SECRET = "test-webhook-secret";
+process.env.NEXT_PUBLIC_PADDLE_VENDOR_ID = "123";
+process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT = "sandbox";
+process.env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID = "pri_pro";
+process.env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID = "pri_enterprise";

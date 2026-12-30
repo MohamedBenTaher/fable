@@ -4,7 +4,6 @@ import EmptyState from "@/components/dashboard/empty-state";
 
 async function FileListWrapper({ userId }: { userId: number }) {
   const files = await getFiles(userId);
-  console.log(files);
   if (!files || files.length === 0) {
     return <EmptyState />;
   }
