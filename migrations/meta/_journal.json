@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1749991767643,
-      "tag": "0000_talented_mauler",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1750035165733,
-      "tag": "0001_mature_logan",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1750035533390,
-      "tag": "0002_goofy_jean_grey",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1750094959641,
-      "tag": "0003_sleepy_night_thrasher",
+      "when": 1798761347268,
+      "tag": "0000_sharp_carnage",
       "breakpoints": true
     }
   ]

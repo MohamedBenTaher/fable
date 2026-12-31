@@ -1,31 +1,36 @@
-import { pipeline } from "@huggingface/transformers";
+import { pipeline, env as transformersEnv } from "@huggingface/transformers";
 
-// Simplified type definitions to avoid complex union types
 type EmbeddingArray = number[] | number[][];
 type TensorLike = {
   data?: number[];
   tolist?: () => EmbeddingArray;
 };
 
-// Use a more generic type for the pipeline result
 type PipelineResult = EmbeddingArray | TensorLike;
 
-// Simplified embedding model type
-type EmbeddingModel = (text: string) => Promise<PipelineResult>;
+type EmbeddingModel = (
+  text: string,
+  options?: { pooling?: string; normalize?: boolean }
+) => Promise<PipelineResult>;
 
 let embedder: EmbeddingModel | null = null;
 
+if (process.env.NETLIFY === "true") {
+  transformersEnv.cacheDir = "/tmp/fable-transformers-cache";
+}
+
 export async function getEmbedder(): Promise<EmbeddingModel> {
   if (!embedder) {
-    // Use explicit typing to avoid complex inference
     const pipelineInstance = await pipeline(
       "feature-extraction",
       "sentence-transformers/all-MiniLM-L6-v2"
     );
 
-    // Create a wrapper function with explicit typing
     embedder = async (text: string): Promise<PipelineResult> => {
-      return pipelineInstance(text) as PipelineResult;
+      return pipelineInstance(text, {
+        pooling: "mean",
+        normalize: true,
+      }) as PipelineResult;
     };
   }
   return embedder;
@@ -36,12 +41,9 @@ export async function getEmbeddings(text: string): Promise<number[]> {
     const embedder = await getEmbedder();
     const embedding = await embedder(text);
 
-    // Extract the embedding array with simplified type checking
     let embeddingArray: number[];
 
-    // Handle different possible return types
     if (Array.isArray(embedding)) {
-      // If it's already an array
       if (typeof embedding[0] === "number") {
         embeddingArray = embedding as number[];
       } else if (Array.isArray(embedding[0])) {
@@ -50,7 +52,6 @@ export async function getEmbeddings(text: string): Promise<number[]> {
         throw new Error("Unexpected array format");
       }
     } else if (embedding && typeof embedding === "object") {
-      // Handle object-like results (tensors)
       const tensorResult = embedding as TensorLike;
 
       if (tensorResult.data) {
@@ -69,12 +70,10 @@ export async function getEmbeddings(text: string): Promise<number[]> {
       throw new Error("Unknown embedding output format");
     }
 
-    // Validate the embedding
     if (!Array.isArray(embeddingArray) || embeddingArray.length === 0) {
       throw new Error("Invalid embedding output");
     }
 
-    // Ensure all values are numbers
     const validatedArray = embeddingArray.map((val, index) => {
       const num = Number(val);
       if (isNaN(num)) {
@@ -83,9 +82,6 @@ export async function getEmbeddings(text: string): Promise<number[]> {
       return num;
     });
 
-    console.log(`Generated embedding with dimension: ${validatedArray.length}`);
-
-    // Expected dimension for all-MiniLM-L6-v2 is 384
     if (validatedArray.length !== 384) {
       console.warn(
         `Unexpected embedding dimension: ${validatedArray.length}, expected 384`

@@ -57,14 +57,11 @@ const ChatWrapper = ({ file, isSubscribed }: ChatWrapperProps) => {
           <div className="flex flex-col items-center gap-2">
             <XCircle className="h-8 w-8 text-red-500 dark:text-red-400" />
             <h3 className="font-semibold text-xl text-gray-900 dark:text-gray-100">
-              Too many pages in PDF
+              Could not process this PDF
             </h3>
             <p className="text-gray-500 dark:text-gray-400 text-sm">
-              Your{" "}
-              <span className="font-medium">
-                {isSubscribed ? "Pro" : "Free"}
-              </span>{" "}
-              plan supports up to 5 pages per PDF.
+              Processing failed for this document. Try uploading it again
+              {isSubscribed ? "." : ", or use a smaller PDF."}
             </p>
             <Link
               href="/dashboard"

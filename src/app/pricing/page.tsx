@@ -36,7 +36,7 @@ const pricingTiers = [
   {
     name: "Pro",
     price: 19,
-    priceId: env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID,
+    priceId: env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID ?? null,
     description: "Best for professionals and teams",
     features: [
       "Unlimited PDF uploads",
@@ -55,7 +55,7 @@ const pricingTiers = [
   {
     name: "Enterprise",
     price: 49,
-    priceId: env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID,
+    priceId: env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID ?? null,
     description: "For large teams and organizations",
     features: [
       "Everything in Pro",
@@ -90,9 +90,17 @@ export default function PricingPage() {
   const { toast } = useToast();
   const router = useRouter();
 
+  const paddleToken =
+    env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || env.NEXT_PUBLIC_PADDLE_VENDOR_ID;
+
   // Load Paddle script
   useEffect(() => {
     if (typeof window !== "undefined") {
+      if (!paddleToken) {
+        setPaddleLoaded(false);
+        return;
+      }
+
       // Check if Paddle is already loaded
       if (window.Paddle) {
         setPaddleLoaded(true);
@@ -124,9 +132,7 @@ export default function PricingPage() {
 
               // Initialize Paddle
               await window.Paddle.Initialize({
-                token:
-                  env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ||
-                  env.NEXT_PUBLIC_PADDLE_VENDOR_ID,
+                token: paddleToken,
                 eventCallback: (data: PaddleEvent) => {
                   console.log("Paddle event:", data);
                   if (data.name === "checkout.completed") {
@@ -166,11 +172,20 @@ export default function PricingPage() {
         });
       };
     }
-  }, [router, toast]);
+  }, [paddleToken, router, toast]);
 
   const handleSubscribe = async (priceId: string | null, tierName: string) => {
     if (!priceId) {
-      router.push("/sign-up");
+      if (tierName === "Free") {
+        router.push("/sign-up");
+        return;
+      }
+
+      toast({
+        title: "Paid plans unavailable",
+        description:
+          "Checkout is disabled because Paddle is not configured for this demo.",
+      });
       return;
     }
 

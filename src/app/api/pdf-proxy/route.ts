@@ -23,6 +23,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Initialize the UploadThing API with token
+    if (!env.UPLOADTHING_TOKEN) {
+      return new NextResponse("File storage is not configured", { status: 503 });
+    }
+
     const utapi = new UTApi({
       token: env.UPLOADTHING_TOKEN,
     });

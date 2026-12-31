@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { File } from "@/db/schema";
 import { format } from "date-fns";
 import { FileText, MessageSquare, Calendar, MoreVertical } from "lucide-react";
@@ -34,6 +35,26 @@ const getStatusColor = (status: string) => {
 
 const FileList: React.FC<FileListProps> = ({ initialFiles }) => {
   const [files, setFiles] = useState(initialFiles);
+  const router = useRouter();
+
+  useEffect(() => {
+    setFiles(initialFiles);
+  }, [initialFiles]);
+
+  useEffect(() => {
+    const hasPending = files.some(
+      (file) => file.status === "pending" || file.status === "processing"
+    );
+    if (!hasPending) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      router.refresh();
+    }, 2500);
+
+    return () => window.clearInterval(interval);
+  }, [files, router]);
 
   const handleDeleteSuccess = (deletedFileId: number) => {
     setFiles(files.filter((file) => file.id !== deletedFileId));
@@ -96,7 +117,13 @@ const FileList: React.FC<FileListProps> = ({ initialFiles }) => {
 
                 <div className="flex items-center space-x-1 text-sm text-gray-500">
                   <MessageSquare className="w-4 h-4" />
-                  <span>Ready to chat</span>
+                  <span>
+                    {file.status === "complete"
+                      ? "Ready to chat"
+                      : file.status === "failed"
+                        ? "Processing failed"
+                        : "Processing PDF..."}
+                  </span>
                 </div>
               </div>
             </div>

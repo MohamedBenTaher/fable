@@ -5,8 +5,8 @@ import { fetchGroqResponse } from "@/lib/groq";
 import { StreamingTextResponse } from "ai";
 import { getFile } from "@/data-access/files";
 import { createMessage, getMessagesByFileUser } from "@/data-access/messages";
-import { pipeline } from "@huggingface/transformers";
-import { getOrCreateCollection } from "@/lib/chroma";
+import { getEmbeddings } from "@/lib/embeddings";
+import { searchSimilarChunks } from "@/lib/document-chunks";
 
 export const POST = async (req: NextRequest) => {
   try {
@@ -20,30 +20,21 @@ export const POST = async (req: NextRequest) => {
     const { id: userId } = user;
     const { fileId, message } = SendMessageValidator.parse(body);
 
-    // Convert fileId string to number for getFile function
     const file = await getFile(Number(fileId), userId);
     if (!file) {
       return new Response("Not found", { status: 404 });
     }
 
-    // Store user message
     await createMessage(userId.toString(), fileId.toString(), message, true);
 
-    // Get embeddings using HuggingFace transformers (free)
-    const embedder = await pipeline(
-      "feature-extraction",
-      "sentence-transformers/all-MiniLM-L6-v2"
-    );
-    const embeddings = await embedder(message);
-
-    // Use Chroma for vector search (free)
-    const collection = await getOrCreateCollection(`file_${file.id}`);
-    const results = await collection.query({
-      queryEmbeddings: [Array.from(embeddings.data)],
-      nResults: 4,
+    const embeddingArray = await getEmbeddings(message);
+    const matches = await searchSimilarChunks({
+      userId,
+      fileId: file.id,
+      embedding: embeddingArray,
+      limit: 4,
     });
 
-    // Get previous messages
     const prevMessages = await getMessagesByFileUser(
       fileId.toString(),
       userId.toString(),
@@ -55,10 +46,8 @@ export const POST = async (req: NextRequest) => {
       content: msg.text,
     }));
 
-    // Create context from results
-    const context = results.documents?.[0]?.join("\n\n") || "";
+    const context = matches.map((match) => match.content).join("\n\n");
 
-    // Use Groq for LLM response (free)
     const prompt = `Use the following pieces of context (or previous conversation if needed) to answer the user's question in markdown format. If you don't know the answer, just say that you don't know, don't try to make up an answer.
     
     \n----------------\n
@@ -78,7 +67,6 @@ export const POST = async (req: NextRequest) => {
 
     const groqResponse = await fetchGroqResponse(prompt);
 
-    // Store LLM response
     await createMessage(
       userId.toString(),
       fileId.toString(),
@@ -86,7 +74,6 @@ export const POST = async (req: NextRequest) => {
       false
     );
 
-    // Create streaming response
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
@@ -120,7 +107,6 @@ export const GET = async (req: NextRequest) => {
       return new NextResponse("Bad Request", { status: 400 });
     }
 
-    // Convert fileId string to number for getFile function
     const file = await getFile(Number(fileId), userId);
 
     if (!file) {
