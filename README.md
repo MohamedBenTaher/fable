@@ -24,6 +24,7 @@ Each signed-in user can only read or delete their own files, messages, and conve
 - PostgreSQL with the `vector` extension
 - A Groq API key
 - An UploadThing token for PDF uploads
+- A Supabase project for the `fable-embed` Edge Function
 
 ## Dedicated `fable` schema
 
@@ -38,6 +39,33 @@ create extension if not exists vector with schema extensions;
 The migration runner also creates the `fable` schema if it does not exist, then stores Drizzle's migration history in `fable.__drizzle_migrations`. Vector columns and operators are referenced as `extensions.vector` and `OPERATOR(extensions.<=>)` so they resolve in the `extensions` schema.
 
 Local Postgres does not ship an `extensions` schema. The first migration run creates that schema only when it is missing, then installs `vector` there.
+
+## Embeddings
+
+Embeddings come from Supabase's built-in `gte-small` model, which returns 384-dimension vectors. The Next.js app does not load a local transformer model. It calls the `fable-embed` Edge Function from the server during PDF processing and query-time search.
+
+The function source is `supabase/functions/fable-embed/index.ts`. It accepts:
+
+```json
+{ "texts": ["first chunk", "second chunk"] }
+```
+
+and returns:
+
+```json
+{ "embeddings": [[0.01, 0.02], [0.03, 0.04]] }
+```
+
+Each vector has 384 numbers. Callers must send the shared secret in the `x-fable-embed-secret` header.
+
+Fable signs users in with Lucia, not Supabase Auth, so the Netlify server has no Supabase user JWT to forward. `supabase/config.toml` sets `verify_jwt = false` for this function. The handler still rejects any request that does not present the dedicated `FABLE_EMBED_SECRET`.
+
+Deploy the function and set its secret:
+
+```sh
+supabase secrets set FABLE_EMBED_SECRET=your_fable_embed_secret
+supabase functions deploy fable-embed
+```
 
 ## Setup
 
@@ -99,6 +127,7 @@ See `.env.example` for the full list. Local development needs:
 - `HOST_NAME`
 - `GROQ_API_KEY`
 - `UPLOADTHING_TOKEN` for PDF uploads
+- `SUPABASE_URL` or `FABLE_EMBED_URL`, plus `FABLE_EMBED_SECRET`, for embeddings
 - Email settings used by sign-in and password reset
 
 Paddle variables are optional. When they are absent, paid checkout stays disabled and the rest of the app still runs.
@@ -124,10 +153,17 @@ Paddle variables are optional. When they are absent, paid checkout stays disable
 
    If the direct host is IPv6-only on your network, use the session pooler string on port `5432` as `DIRECT_URL` instead.
 
-4. Connect the repository to Netlify. The included `netlify.toml` builds the Next.js app with the OpenNext runtime (`@netlify/plugin-nextjs`).
-5. Set the Netlify environment variables listed below, then deploy.
+4. Deploy the embedding function and set the same secret that Netlify will use:
 
-PDF upload goes to UploadThing, so the 4MB file does not pass through a Netlify function. Text extraction and embeddings run in the `process-pdf` background function, which can run for up to 15 minutes. The dashboard and document page poll until the file status is `complete` or `failed`.
+   ```sh
+   supabase secrets set FABLE_EMBED_SECRET=your_fable_embed_secret
+   supabase functions deploy fable-embed
+   ```
+
+5. Connect the repository to Netlify. The included `netlify.toml` builds the Next.js app with the OpenNext runtime (`@netlify/plugin-nextjs`).
+6. Set the Netlify environment variables listed below, then deploy.
+
+PDF upload goes to UploadThing, so the 4MB file does not pass through a Netlify function. Text extraction and embedding requests run in the `process-pdf` background function, which can run for up to 15 minutes. The dashboard and document page poll until the file status is `complete` or `failed`.
 
 ### Netlify environment variables
 
@@ -139,6 +175,8 @@ Required for a working deploy:
 - `HOST_NAME` — the public site URL, for example `https://your-site.netlify.app`
 - `UPLOADTHING_TOKEN`
 - `PDF_PROCESS_SECRET`
+- `SUPABASE_URL` — `https://[PROJECT-REF].supabase.co`
+- `FABLE_EMBED_SECRET` — same value set on the Edge Function
 
 Needed for email sign-in and password reset:
 
@@ -150,6 +188,7 @@ Needed for email sign-in and password reset:
 
 Optional:
 
+- `FABLE_EMBED_URL` — full function URL if it should not be derived from `SUPABASE_URL`
 - `GROQ_MODEL`
 - `GOOGLE_CLIENT_ID`
 - `GOOGLE_CLIENT_SECRET`
@@ -163,13 +202,7 @@ Optional:
 - `NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID`
 - `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`
 
-A demo can boot with the database URL and Groq key. Uploads, email sign-in, and paid checkout stay unavailable until their keys are added.
-
-## Embeddings on Netlify
-
-Embeddings currently come from `sentence-transformers/all-MiniLM-L6-v2` through `@huggingface/transformers`, running in-process. That stack loads `onnxruntime-node`, which is hundreds of megabytes unzipped. Netlify functions are limited to 50 MB zipped and 250 MB unzipped, and synchronous functions stop at 60 seconds. The local model will not fit those limits.
-
-The smallest change that keeps the same MiniLM vectors is to keep this model for local development and, before a production Netlify deploy, switch only the embedding transport to a hosted MiniLM endpoint such as the Hugging Face Inference API. That avoids changing vector size or mixing providers. This repository still uses the in-process model until that change is approved.
+A demo can boot with the database URL and Groq key. Uploads, embeddings, email sign-in, and paid checkout stay unavailable until their keys are added.
 
 ## Questions
 

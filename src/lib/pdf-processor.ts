@@ -3,7 +3,7 @@ import { UTApi } from "uploadthing/server";
 import pdf from "pdf-parse";
 import { db } from "../db";
 import { files, UploadStatus } from "../db/schema";
-import { getEmbeddings } from "./embeddings";
+import { getEmbeddingsBatch } from "./embeddings";
 import { replaceFileChunks } from "./document-chunks";
 
 export async function extractAndEmbedPDF(fileId: number, fileKey: string) {
@@ -65,38 +65,22 @@ export async function extractAndEmbedPDF(fileId: number, fileKey: string) {
       }
 
       const storedChunks = [];
-      let expectedDimension: number | null = null;
+      const embeddings = await getEmbeddingsBatch(chunks);
 
       for (let i = 0; i < chunks.length; i++) {
+        const embeddingArray = embeddings[i];
         const chunk = chunks[i];
-
-        try {
-          const embeddingArray = await getEmbeddings(chunk);
-
-          if (expectedDimension === null) {
-            expectedDimension = embeddingArray.length;
-          }
-
-          if (embeddingArray.length !== expectedDimension) {
-            console.error(
-              `Chunk ${i + 1} embedding has dimension ${
-                embeddingArray.length
-              }, expected ${expectedDimension}. Skipping this chunk.`
-            );
-            continue;
-          }
-
-          storedChunks.push({
-            userId: file.userId,
-            fileId,
-            chunkIndex: i,
-            content: chunk,
-            embedding: embeddingArray,
-          });
-        } catch (chunkError) {
-          console.error(`Error processing chunk ${i + 1}:`, chunkError);
+        if (!embeddingArray || !chunk) {
           continue;
         }
+
+        storedChunks.push({
+          userId: file.userId,
+          fileId,
+          chunkIndex: i,
+          content: chunk,
+          embedding: embeddingArray,
+        });
       }
 
       if (storedChunks.length === 0) {

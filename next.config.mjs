@@ -3,11 +3,7 @@ const nextConfig = {
   reactStrictMode: true,
 
   experimental: {
-    serverComponentsExternalPackages: [
-      "onnxruntime-node",
-      "@huggingface/transformers",
-      "pdf-parse",
-    ],
+    serverComponentsExternalPackages: ["pdf-parse"],
   },
 
   webpack: (config) => {
