@@ -1,12 +1,12 @@
 {
-  "id": "4d1a83e2-a407-47ae-bc4f-efdc835871c8",
+  "id": "943c21ae-9e50-497e-91ff-9277e3ba2408",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.app_accounts": {
-      "name": "app_accounts",
-      "schema": "",
+    "fable.accounts": {
+      "name": "accounts",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -53,10 +53,11 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "app_accounts_user_id_app_user_id_fk": {
-          "name": "app_accounts_user_id_app_user_id_fk",
-          "tableFrom": "app_accounts",
-          "tableTo": "app_user",
+        "accounts_user_id_user_id_fk": {
+          "name": "accounts_user_id_user_id_fk",
+          "tableFrom": "accounts",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -69,22 +70,22 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "app_accounts_user_id_unique": {
-          "name": "app_accounts_user_id_unique",
+        "accounts_user_id_unique": {
+          "name": "accounts_user_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "user_id"
           ]
         },
-        "app_accounts_github_id_unique": {
-          "name": "app_accounts_github_id_unique",
+        "accounts_github_id_unique": {
+          "name": "accounts_github_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "github_id"
           ]
         },
-        "app_accounts_google_id_unique": {
-          "name": "app_accounts_google_id_unique",
+        "accounts_google_id_unique": {
+          "name": "accounts_google_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "google_id"
@@ -92,9 +93,199 @@
         }
       }
     },
-    "public.app_files": {
-      "name": "app_files",
-      "schema": "",
+    "fable.conversations": {
+      "name": "conversations",
+      "schema": "fable",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "is_archived": {
+          "name": "is_archived",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "conversations_user_id_user_id_fk": {
+          "name": "conversations_user_id_user_id_fk",
+          "tableFrom": "conversations",
+          "tableTo": "user",
+          "schemaTo": "fable",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "fable.document_chunks": {
+      "name": "document_chunks",
+      "schema": "fable",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chunk_index": {
+          "name": "chunk_index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "embedding": {
+          "name": "embedding",
+          "type": "extensions.vector(384)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "document_chunks_user_file_idx": {
+          "name": "document_chunks_user_file_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "document_chunks_embedding_hnsw_idx": {
+          "name": "document_chunks_embedding_hnsw_idx",
+          "columns": [
+            {
+              "expression": "\"embedding\" extensions.vector_cosine_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "hnsw",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "document_chunks_user_id_user_id_fk": {
+          "name": "document_chunks_user_id_user_id_fk",
+          "tableFrom": "document_chunks",
+          "tableTo": "user",
+          "schemaTo": "fable",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "document_chunks_file_id_files_id_fk": {
+          "name": "document_chunks_file_id_files_id_fk",
+          "tableFrom": "document_chunks",
+          "tableTo": "files",
+          "schemaTo": "fable",
+          "columnsFrom": [
+            "file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "fable.files": {
+      "name": "files",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -112,7 +303,8 @@
           "name": "status",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'pending'"
         },
         "key": {
           "name": "key",
@@ -151,12 +343,29 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "files_user_id_idx": {
+          "name": "files_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "app_files_user_id_app_user_id_fk": {
-          "name": "app_files_user_id_app_user_id_fk",
-          "tableFrom": "app_files",
-          "tableTo": "app_user",
+        "files_user_id_user_id_fk": {
+          "name": "files_user_id_user_id_fk",
+          "tableFrom": "files",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -170,9 +379,9 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "public.app_magic_links": {
-      "name": "app_magic_links",
-      "schema": "",
+    "fable.magic_links": {
+      "name": "magic_links",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -203,8 +412,8 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "app_magic_links_email_unique": {
-          "name": "app_magic_links_email_unique",
+        "magic_links_email_unique": {
+          "name": "magic_links_email_unique",
           "nullsNotDistinct": false,
           "columns": [
             "email"
@@ -212,9 +421,9 @@
         }
       }
     },
-    "public.app_messages": {
-      "name": "app_messages",
-      "schema": "",
+    "fable.messages": {
+      "name": "messages",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -226,7 +435,13 @@
           "name": "user_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
         },
         "message": {
           "name": "message",
@@ -244,27 +459,52 @@
           "name": "created_at",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "now()"
         },
-        "file_id": {
-          "name": "file_id",
+        "conversation_id": {
+          "name": "conversation_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "messages_file_user_idx": {
+          "name": "messages_file_user_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "app_messages_user_id_app_user_id_fk": {
-          "name": "app_messages_user_id_app_user_id_fk",
-          "tableFrom": "app_messages",
-          "tableTo": "app_user",
+        "messages_user_id_user_id_fk": {
+          "name": "messages_user_id_user_id_fk",
+          "tableFrom": "messages",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -274,12 +514,27 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "app_messages_file_id_app_files_id_fk": {
-          "name": "app_messages_file_id_app_files_id_fk",
-          "tableFrom": "app_messages",
-          "tableTo": "app_files",
+        "messages_file_id_files_id_fk": {
+          "name": "messages_file_id_files_id_fk",
+          "tableFrom": "messages",
+          "tableTo": "files",
+          "schemaTo": "fable",
           "columnsFrom": [
             "file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "messages_conversation_id_conversations_id_fk": {
+          "name": "messages_conversation_id_conversations_id_fk",
+          "tableFrom": "messages",
+          "tableTo": "conversations",
+          "schemaTo": "fable",
+          "columnsFrom": [
+            "conversation_id"
           ],
           "columnsTo": [
             "id"
@@ -291,9 +546,9 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "public.app_profile": {
-      "name": "app_profile",
-      "schema": "",
+    "fable.profile": {
+      "name": "profile",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -341,10 +596,11 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "app_profile_user_id_app_user_id_fk": {
-          "name": "app_profile_user_id_app_user_id_fk",
-          "tableFrom": "app_profile",
-          "tableTo": "app_user",
+        "profile_user_id_user_id_fk": {
+          "name": "profile_user_id_user_id_fk",
+          "tableFrom": "profile",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -357,8 +613,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "app_profile_user_id_unique": {
-          "name": "app_profile_user_id_unique",
+        "profile_user_id_unique": {
+          "name": "profile_user_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "user_id"
@@ -366,9 +622,9 @@
         }
       }
     },
-    "public.app_reset_tokens": {
-      "name": "app_reset_tokens",
-      "schema": "",
+    "fable.reset_tokens": {
+      "name": "reset_tokens",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -397,10 +653,11 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "app_reset_tokens_user_id_app_user_id_fk": {
-          "name": "app_reset_tokens_user_id_app_user_id_fk",
-          "tableFrom": "app_reset_tokens",
-          "tableTo": "app_user",
+        "reset_tokens_user_id_user_id_fk": {
+          "name": "reset_tokens_user_id_user_id_fk",
+          "tableFrom": "reset_tokens",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -413,8 +670,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "app_reset_tokens_user_id_unique": {
-          "name": "app_reset_tokens_user_id_unique",
+        "reset_tokens_user_id_unique": {
+          "name": "reset_tokens_user_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "user_id"
@@ -422,9 +679,9 @@
         }
       }
     },
-    "public.app_session": {
-      "name": "app_session",
-      "schema": "",
+    "fable.session": {
+      "name": "session",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -447,10 +704,11 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "app_session_user_id_app_user_id_fk": {
-          "name": "app_session_user_id_app_user_id_fk",
-          "tableFrom": "app_session",
-          "tableTo": "app_user",
+        "session_user_id_user_id_fk": {
+          "name": "session_user_id_user_id_fk",
+          "tableFrom": "session",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -464,9 +722,118 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "public.app_user": {
-      "name": "app_user",
-      "schema": "",
+    "fable.subscriptions": {
+      "name": "subscriptions",
+      "schema": "fable",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "paddle_subscription_id": {
+          "name": "paddle_subscription_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_name": {
+          "name": "plan_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_id": {
+          "name": "price_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_period_start": {
+          "name": "current_period_start",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_period_end": {
+          "name": "current_period_end",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cancel_at_period_end": {
+          "name": "cancel_at_period_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "subscriptions_user_id_user_id_fk": {
+          "name": "subscriptions_user_id_user_id_fk",
+          "tableFrom": "subscriptions",
+          "tableTo": "user",
+          "schemaTo": "fable",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "subscriptions_user_id_unique": {
+          "name": "subscriptions_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        },
+        "subscriptions_paddle_subscription_id_unique": {
+          "name": "subscriptions_paddle_subscription_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "paddle_subscription_id"
+          ]
+        }
+      }
+    },
+    "fable.user": {
+      "name": "user",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -491,14 +858,21 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
+        },
+        "user_type": {
+          "name": "user_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'free'"
         }
       },
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "app_user_email_unique": {
-          "name": "app_user_email_unique",
+        "user_email_unique": {
+          "name": "user_email_unique",
           "nullsNotDistinct": false,
           "columns": [
             "email"
@@ -506,9 +880,9 @@
         }
       }
     },
-    "public.app_verify_email_tokens": {
-      "name": "app_verify_email_tokens",
-      "schema": "",
+    "fable.verify_email_tokens": {
+      "name": "verify_email_tokens",
+      "schema": "fable",
       "columns": {
         "id": {
           "name": "id",
@@ -537,10 +911,11 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "app_verify_email_tokens_user_id_app_user_id_fk": {
-          "name": "app_verify_email_tokens_user_id_app_user_id_fk",
-          "tableFrom": "app_verify_email_tokens",
-          "tableTo": "app_user",
+        "verify_email_tokens_user_id_user_id_fk": {
+          "name": "verify_email_tokens_user_id_user_id_fk",
+          "tableFrom": "verify_email_tokens",
+          "tableTo": "user",
+          "schemaTo": "fable",
           "columnsFrom": [
             "user_id"
           ],
@@ -553,8 +928,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "app_verify_email_tokens_user_id_unique": {
-          "name": "app_verify_email_tokens_user_id_unique",
+        "verify_email_tokens_user_id_unique": {
+          "name": "verify_email_tokens_user_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "user_id"
@@ -564,7 +939,9 @@
     }
   },
   "enums": {},
-  "schemas": {},
+  "schemas": {
+    "fable": "fable"
+  },
   "sequences": {},
   "_meta": {
     "columns": {},

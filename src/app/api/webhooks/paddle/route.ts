@@ -32,6 +32,10 @@ export async function POST(request: NextRequest) {
     const signature = request.headers.get("paddle-signature");
     const secret = env.PADDLE_WEBHOOK_ENDPOINT_SECRET;
 
+    if (!secret) {
+      return new NextResponse("Paddle is not configured", { status: 503 });
+    }
+
     const verification = verifyPaddleWebhookSignature({
       rawBody: body,
       signatureHeader: signature,
@@ -203,9 +207,15 @@ async function handlePaymentFailed(data: PaddleEventData) {
 }
 
 function getPlanNameFromPriceId(priceId: string): string {
-  if (priceId === env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID) {
+  if (
+    env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID &&
+    priceId === env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID
+  ) {
     return "pro";
-  } else if (priceId === env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID) {
+  } else if (
+    env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID &&
+    priceId === env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID
+  ) {
     return "enterprise";
   }
   return "free";

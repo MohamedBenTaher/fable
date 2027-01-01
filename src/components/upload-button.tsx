@@ -48,8 +48,8 @@ const UploadDropZone = ({ user }: { user: User }) => {
         await response.json();
 
         toast({
-          title: "File uploaded successfully",
-          description: "Your file has been uploaded successfully",
+          title: "File uploaded",
+          description: "Your PDF is processing. Chat will unlock when it is ready.",
         });
 
         router.push(`/dashboard/${fileId}`);
@@ -106,7 +106,7 @@ const UploadDropZone = ({ user }: { user: User }) => {
 
         clearInterval(progressInterval);
         setUploadProgress(100);
-        setUploadStatus("Processing...");
+        setUploadStatus("Processing PDF...");
         setIsComplete(true);
 
         setTimeout(() => {

@@ -1,100 +1,134 @@
-import { pipeline } from "@huggingface/transformers";
+import { EMBEDDING_DIMENSIONS } from "../db/schema";
 
-// Simplified type definitions to avoid complex union types
-type EmbeddingArray = number[] | number[][];
-type TensorLike = {
-  data?: number[];
-  tolist?: () => EmbeddingArray;
+const DEFAULT_BATCH_SIZE = 8;
+const REQUEST_TIMEOUT_MS = 30000;
+const SECRET_HEADER = "x-fable-embed-secret";
+
+export type EmbedClient = {
+  embedBatch: (texts: string[]) => Promise<number[][]>;
 };
 
-// Use a more generic type for the pipeline result
-type PipelineResult = EmbeddingArray | TensorLike;
-
-// Simplified embedding model type
-type EmbeddingModel = (text: string) => Promise<PipelineResult>;
-
-let embedder: EmbeddingModel | null = null;
-
-export async function getEmbedder(): Promise<EmbeddingModel> {
-  if (!embedder) {
-    // Use explicit typing to avoid complex inference
-    const pipelineInstance = await pipeline(
-      "feature-extraction",
-      "sentence-transformers/all-MiniLM-L6-v2"
-    );
-
-    // Create a wrapper function with explicit typing
-    embedder = async (text: string): Promise<PipelineResult> => {
-      return pipelineInstance(text) as PipelineResult;
-    };
+function getEmbedUrl(): string {
+  if (process.env.FABLE_EMBED_URL) {
+    return process.env.FABLE_EMBED_URL;
   }
-  return embedder;
+
+  const supabaseUrl = process.env.SUPABASE_URL;
+  if (!supabaseUrl) {
+    throw new Error("SUPABASE_URL or FABLE_EMBED_URL is not set");
+  }
+
+  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/fable-embed`;
 }
 
-export async function getEmbeddings(text: string): Promise<number[]> {
+function getEmbedSecret(): string {
+  const secret = process.env.FABLE_EMBED_SECRET;
+  if (!secret) {
+    throw new Error("FABLE_EMBED_SECRET is not set");
+  }
+  return secret;
+}
+
+function assertEmbedding(embedding: unknown, index: number): number[] {
+  if (!Array.isArray(embedding) || embedding.length !== EMBEDDING_DIMENSIONS) {
+    throw new Error(
+      `Embedding at index ${index} must be a ${EMBEDDING_DIMENSIONS}-dimension vector`
+    );
+  }
+
+  return embedding.map((value, valueIndex) => {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) {
+      throw new Error(
+        `Embedding at index ${index} has a non-numeric value at ${valueIndex}`
+      );
+    }
+    return numeric;
+  });
+}
+
+async function requestEmbeddings(texts: string[]): Promise<number[][]> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
-    const embedder = await getEmbedder();
-    const embedding = await embedder(text);
-
-    // Extract the embedding array with simplified type checking
-    let embeddingArray: number[];
-
-    // Handle different possible return types
-    if (Array.isArray(embedding)) {
-      // If it's already an array
-      if (typeof embedding[0] === "number") {
-        embeddingArray = embedding as number[];
-      } else if (Array.isArray(embedding[0])) {
-        embeddingArray = embedding[0] as number[];
-      } else {
-        throw new Error("Unexpected array format");
-      }
-    } else if (embedding && typeof embedding === "object") {
-      // Handle object-like results (tensors)
-      const tensorResult = embedding as TensorLike;
-
-      if (tensorResult.data) {
-        embeddingArray = Array.from(tensorResult.data);
-      } else if (tensorResult.tolist) {
-        const listed = tensorResult.tolist();
-        if (Array.isArray(listed[0])) {
-          embeddingArray = listed[0] as number[];
-        } else {
-          embeddingArray = listed as number[];
-        }
-      } else {
-        throw new Error("Unknown tensor format");
-      }
-    } else {
-      throw new Error("Unknown embedding output format");
-    }
-
-    // Validate the embedding
-    if (!Array.isArray(embeddingArray) || embeddingArray.length === 0) {
-      throw new Error("Invalid embedding output");
-    }
-
-    // Ensure all values are numbers
-    const validatedArray = embeddingArray.map((val, index) => {
-      const num = Number(val);
-      if (isNaN(num)) {
-        throw new Error(`Non-numeric value at index ${index}: ${val}`);
-      }
-      return num;
+    const response = await fetch(getEmbedUrl(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        [SECRET_HEADER]: getEmbedSecret(),
+      },
+      body: JSON.stringify({ texts }),
+      signal: controller.signal,
     });
 
-    console.log(`Generated embedding with dimension: ${validatedArray.length}`);
-
-    // Expected dimension for all-MiniLM-L6-v2 is 384
-    if (validatedArray.length !== 384) {
-      console.warn(
-        `Unexpected embedding dimension: ${validatedArray.length}, expected 384`
+    if (!response.ok) {
+      throw new Error(
+        `Embedding request failed: ${response.status} ${response.statusText}`
       );
     }
 
-    return validatedArray;
+    const payload = (await response.json()) as { embeddings?: unknown };
+    if (
+      !Array.isArray(payload.embeddings) ||
+      payload.embeddings.length !== texts.length
+    ) {
+      throw new Error("Embedding response did not include one vector per input");
+    }
+
+    return payload.embeddings.map((embedding, index) =>
+      assertEmbedding(embedding, index)
+    );
   } catch (error) {
-    console.error("Error getting embeddings:", error);
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("Embedding request timed out");
+    }
     throw error;
+  } finally {
+    clearTimeout(timeout);
   }
+}
+
+const defaultClient: EmbedClient = {
+  embedBatch: requestEmbeddings,
+};
+
+let embedClient: EmbedClient = defaultClient;
+
+export function setEmbedClient(client: EmbedClient | null) {
+  embedClient = client ?? defaultClient;
+}
+
+export async function getEmbeddingsBatch(
+  texts: string[],
+  batchSize = DEFAULT_BATCH_SIZE
+): Promise<number[][]> {
+  if (texts.length === 0) {
+    return [];
+  }
+
+  const embeddings: number[][] = [];
+
+  for (let index = 0; index < texts.length; index += batchSize) {
+    const batch = texts.slice(index, index + batchSize);
+    const batchEmbeddings = await embedClient.embedBatch(batch);
+    if (batchEmbeddings.length !== batch.length) {
+      throw new Error("Embedding client returned the wrong number of vectors");
+    }
+    embeddings.push(
+      ...batchEmbeddings.map((embedding, index) =>
+        assertEmbedding(embedding, index)
+      )
+    );
+  }
+
+  return embeddings;
+}
+
+export async function getEmbeddings(text: string): Promise<number[]> {
+  const [embedding] = await getEmbeddingsBatch([text], 1);
+  if (!embedding) {
+    throw new Error("Embedding request returned no vector");
+  }
+  return embedding;
 }

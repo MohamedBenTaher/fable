@@ -71,12 +71,12 @@ declare module "lucia" {
 }
 
 export const github = new GitHub(
-  env.GITHUB_CLIENT_ID!,
-  env.GITHUB_CLIENT_SECRET!
+  env.GITHUB_CLIENT_ID ?? "missing-github-client-id",
+  env.GITHUB_CLIENT_SECRET ?? "missing-github-client-secret"
 );
 
 export const googleAuth = new Google(
-  env.GOOGLE_CLIENT_ID!,
-  env.GOOGLE_CLIENT_SECRET!,
-  `${env.HOST_NAME!}/api/login/google/callback`
+  env.GOOGLE_CLIENT_ID ?? "missing-google-client-id",
+  env.GOOGLE_CLIENT_SECRET ?? "missing-google-client-secret",
+  `${env.HOST_NAME}/api/login/google/callback`
 );

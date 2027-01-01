@@ -31,5 +31,5 @@
     ".next/types/**/*.ts",
     "src/components/providers.tsx"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "supabase/functions"]
 }

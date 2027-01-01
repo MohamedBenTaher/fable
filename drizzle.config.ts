@@ -7,7 +7,12 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./migrations",
   dialect: "postgresql",
+  schemaFilter: ["fable"],
+  migrations: {
+    table: "__drizzle_migrations",
+    schema: "fable",
+  },
   dbCredentials: {
-    url: process.env.DATABASE_URL!,
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL!,
   },
 });

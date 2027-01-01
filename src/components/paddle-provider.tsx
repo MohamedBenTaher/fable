@@ -27,16 +27,19 @@ declare global {
   }
 }
 
+function getPaddleToken(): string | undefined {
+  return env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || env.NEXT_PUBLIC_PADDLE_VENDOR_ID;
+}
+
 export function PaddleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Check if Paddle is already loaded
-    if (window.Paddle) {
+    const token = getPaddleToken();
+    if (!token || window.Paddle) {
       return;
     }
 
     const loadPaddle = async () => {
       try {
-        // Load Paddle Billing v2 script
         const script = document.createElement("script");
         script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
         script.async = true;
@@ -44,39 +47,29 @@ export function PaddleProvider({ children }: { children: React.ReactNode }) {
 
         const scriptLoadPromise = new Promise((resolve, reject) => {
           script.onload = () => {
-            console.log("Paddle script loaded successfully");
             resolve(true);
           };
 
           script.onerror = (error) => {
-            console.error("Failed to load Paddle script:", error);
-            reject(new Error("Failed to load Paddle script"));
+            reject(error);
           };
         });
 
         document.head.appendChild(script);
         await scriptLoadPromise;
 
-        // Initialize Paddle with client-side token
         if (window.Paddle) {
           try {
-            // For Paddle Billing v2, use Environment setup
             await window.Paddle.Environment.set(
               env.NEXT_PUBLIC_PADDLE_ENVIRONMENT
             );
 
-            // Initialize with client token (this should be a client-side token, not API key)
             await window.Paddle.Initialize({
-              token:
-                env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ||
-                env.NEXT_PUBLIC_PADDLE_VENDOR_ID,
+              token,
               eventCallback: (data: PaddleEvent) => {
                 console.log("Paddle event:", data);
               },
             });
-
-            console.log("Paddle initialized successfully");
-            console.log("Environment:", env.NEXT_PUBLIC_PADDLE_ENVIRONMENT);
           } catch (error) {
             console.error("Failed to initialize Paddle:", error);
           }
@@ -89,7 +82,6 @@ export function PaddleProvider({ children }: { children: React.ReactNode }) {
     loadPaddle();
 
     return () => {
-      // Cleanup function
       const existingScripts = document.querySelectorAll(
         'script[src*="paddle"]'
       );

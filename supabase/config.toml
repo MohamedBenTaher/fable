@@ -1,0 +1,7 @@
+# Minimal config for the Fable embedding Edge Function.
+# Fable authenticates users with Lucia, not Supabase Auth, so this function
+# cannot rely on a Supabase user JWT. verify_jwt is off; the handler requires
+# the dedicated x-fable-embed-secret header instead.
+
+[functions.fable-embed]
+verify_jwt = false

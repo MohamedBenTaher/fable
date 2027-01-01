@@ -9,9 +9,11 @@ import {
   createConversation,
   getConversation,
 } from "@/data-access/conversations";
-import { getOrCreateCollection } from "@/lib/chroma";
 import { getEmbeddings } from "@/lib/embeddings";
-import { IncludeEnum } from "chromadb";
+import {
+  countFileChunks,
+  searchSimilarChunks,
+} from "@/lib/document-chunks";
 
 export const POST = async (
   req: NextRequest,
@@ -46,9 +48,7 @@ export const POST = async (
       }
     }
 
-    // Create a new conversation if none exists
     if (!currentConversationId) {
-      // Generate conversation title from first message (truncate if too long)
       const conversationTitle =
         message.length > 50 ? message.substring(0, 47) + "..." : message;
 
@@ -73,81 +73,30 @@ export const POST = async (
       "I'm sorry, but I'm having trouble accessing the document content right now. Please try again later.";
 
     try {
-      console.log("Starting vector search...");
-
-      // Use centralized embedding function for consistency
       const embeddingArray = await getEmbeddings(message);
-      console.log(
-        `Generated query embedding with dimension: ${embeddingArray.length}`
-      );
+      const chunkCount = await countFileChunks(userId, file.id);
 
-      const collection = await getOrCreateCollection(`file_${file.id}`);
-
-      const count = await collection.count();
-      console.log(`Collection file_${file.id} contains ${count} items`);
-
-      if (count === 0) {
-        console.warn("Collection is empty - no embeddings found");
+      if (chunkCount === 0) {
         context =
           "No document content has been processed yet. Please ensure the PDF was uploaded successfully.";
       } else {
-        console.log("Performing vector search...");
-        const results = await collection.query({
-          queryEmbeddings: [embeddingArray],
-          nResults: Math.min(4, count),
-          include: [
-            IncludeEnum.Documents,
-            IncludeEnum.Metadatas,
-            IncludeEnum.Distances,
-          ],
+        const matches = await searchSimilarChunks({
+          userId,
+          fileId: file.id,
+          embedding: embeddingArray,
+          limit: 5,
         });
 
-        console.log(
-          `Vector search returned ${
-            results.documents?.[0]?.length || 0
-          } results`
-        );
+        const relevantDocs = matches
+          .filter((item) => item.distance < 1.2)
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, 5);
 
-        if (
-          results.documents &&
-          results.documents[0] &&
-          results.documents[0].length > 0
-        ) {
-          const documentsWithDistance = results.documents[0].map(
-            (doc: string | null, index: number) => ({
-              document: doc ?? "",
-              distance: results.distances?.[0]?.[index] || 1,
-              metadata: results.metadatas?.[0]?.[index],
-            })
-          );
-
-          // Be more lenient with similarity threshold to capture more context
-          const relevantDocs = documentsWithDistance
-            .filter((item: { distance: number }) => item.distance < 1.2)
-            .sort(
-              (a: { distance: number }, b: { distance: number }) =>
-                a.distance - b.distance
-            )
-            .slice(0, 5); // Increased from 3 to 5 for more context
-
-          if (relevantDocs.length > 0) {
-            context = relevantDocs
-              .map((item: { document: string }) => item.document)
-              .join("\n\n");
-            console.log(
-              `Found ${relevantDocs.length} relevant chunks, context length: ${context.length}`
-            );
-          } else {
-            console.warn(
-              "No relevant chunks found based on similarity threshold"
-            );
-            context =
-              "I found the document content but it doesn't seem directly relevant to your question.";
-          }
+        if (relevantDocs.length > 0) {
+          context = relevantDocs.map((item) => item.content).join("\n\n");
         } else {
-          console.warn("Vector search returned no documents");
           context =
-            "The document was processed but no relevant content was found for your question.";
+            "I found the document content but it doesn't seem directly relevant to your question.";
         }
       }
     } catch (error) {
@@ -156,7 +105,6 @@ export const POST = async (
         "I'm having trouble searching the document content. I'll try to answer based on general knowledge.";
     }
 
-    // Get previous messages from this conversation
     const prevMessages = await getMessagesByFileUser(
       fileId,
       userId.toString(),
@@ -170,7 +118,6 @@ export const POST = async (
       content: msg.text,
     }));
 
-    // Use Groq for LLM response with improved prompt
     const prompt = `You are an AI assistant helping users understand their uploaded documents. Use the following context from the document and previous conversation to answer the user's question thoroughly.
 
 DOCUMENT CONTEXT:
@@ -196,16 +143,13 @@ Instructions:
 - If the context doesn't contain the answer, clearly state that after thoroughly checking`;
 
     try {
-      console.log("Sending request to Groq...");
       groqResponse = await fetchGroqResponse(prompt);
-      console.log(`Groq response length: ${groqResponse.length}`);
     } catch (error) {
       console.error("Groq API failed:", error);
       groqResponse =
         "I'm sorry, but I'm experiencing technical difficulties. Please try again later.";
     }
 
-    // Store LLM response with conversation ID
     await createMessage(
       userId.toString(),
       fileId,
@@ -214,7 +158,6 @@ Instructions:
       currentConversationId
     );
 
-    // Create streaming response with conversation ID
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
