@@ -20,18 +20,14 @@ export default function AboutPage() {
     <MaxWidthWrapper className="py-24">
       {/* Hero Section */}
       <div className="text-center mb-20">
-        <Badge className="mb-6 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900/50 dark:to-indigo-900/50 text-blue-700 dark:text-blue-300 border-0">
+        <Badge className="mb-6 bg-secondary text-secondary-foreground border-0">
           <Heart className="w-3 h-3 mr-1" />
           Our Story
         </Badge>
-        <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-6">
-          Making documents
-          <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
-            {" "}
-            intelligent
-          </span>
+        <h1 className="mb-6 text-5xl font-semibold tracking-tight text-foreground">
+          Making documents easier to question
         </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
+        <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
           We believe that every document contains valuable insights waiting to
           be discovered. Fable transforms static documents into dynamic,
           interactive conversations through the power of AI.
@@ -40,15 +36,15 @@ export default function AboutPage() {
 
       {/* Mission & Vision */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
+        <Card className="bg-card">
           <CardHeader>
-            <Target className="h-10 w-10 text-blue-600 dark:text-blue-400 mb-4" />
-            <CardTitle className="text-2xl text-gray-900 dark:text-white">
+            <Target className="h-10 w-10 text-foreground mb-4" />
+            <CardTitle className="text-2xl text-foreground">
               Our Mission
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-foreground leading-relaxed">
               To democratize access to information by making document analysis
               as simple as having a conversation. We&apos;re building AI tools that
               understand context, extract insights, and help people make better
@@ -57,15 +53,15 @@ export default function AboutPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 border-purple-200 dark:border-purple-800">
+        <Card className="bg-card">
           <CardHeader>
-            <Lightbulb className="h-10 w-10 text-purple-600 dark:text-purple-400 mb-4" />
-            <CardTitle className="text-2xl text-gray-900 dark:text-white">
+            <Lightbulb className="h-10 w-10 text-foreground mb-4" />
+            <CardTitle className="text-2xl text-foreground">
               Our Vision
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-foreground leading-relaxed">
               A world where knowledge is instantly accessible and actionable.
               Where researchers, students, and professionals can focus on
               insights rather than searching through documents.
@@ -77,49 +73,49 @@ export default function AboutPage() {
       {/* Key Features */}
       <div className="mb-20">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="text-3xl font-bold text-foreground mb-4">
             What Makes Fable Different
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             We&apos;ve reimagined how people interact with documents, making AI
             accessible and intuitive for everyone.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <Card className="text-center hover:shadow-lg dark:hover:shadow-gray-700/20 transition-all bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+          <Card className="bg-card text-center transition-shadow duration-150 hover:shadow-raised-hover">
             <CardContent className="p-8">
-              <MessageSquare className="h-12 w-12 text-blue-600 dark:text-blue-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
+              <MessageSquare className="h-12 w-12 text-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-foreground mb-3">
                 Conversational AI
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-muted-foreground">
                 Ask questions in natural language and get instant, contextual
                 answers from your documents.
               </p>
             </CardContent>
           </Card>
 
-          <Card className="text-center hover:shadow-lg dark:hover:shadow-gray-700/20 transition-all bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+          <Card className="bg-card text-center transition-shadow duration-150 hover:shadow-raised-hover">
             <CardContent className="p-8">
-              <Shield className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
+              <Shield className="h-12 w-12 text-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-foreground mb-3">
                 Privacy First
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-muted-foreground">
                 Your documents are encrypted and never used to train our models.
                 Your data stays yours.
               </p>
             </CardContent>
           </Card>
 
-          <Card className="text-center hover:shadow-lg dark:hover:shadow-gray-700/20 transition-all bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+          <Card className="bg-card text-center transition-shadow duration-150 hover:shadow-raised-hover">
             <CardContent className="p-8">
-              <Zap className="h-12 w-12 text-purple-600 dark:text-purple-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
+              <Zap className="h-12 w-12 text-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-foreground mb-3">
                 Lightning Fast
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-muted-foreground">
                 Get insights in seconds, not hours. Our AI processes documents
                 instantly for immediate analysis.
               </p>
@@ -131,10 +127,10 @@ export default function AboutPage() {
       {/* Team Section */}
       <div className="mb-20">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="text-3xl font-bold text-foreground mb-4">
             Meet the Team
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             We&apos;re a passionate team of engineers, designers, and researchers
             united by our mission to make AI accessible.
           </p>
@@ -158,22 +154,22 @@ export default function AboutPage() {
           ].map((member, index) => (
             <Card
               key={index}
-              className="text-center bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+              className="text-center bg-card border-border"
             >
               <CardContent className="p-8">
-                <div className="w-24 h-24 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white font-bold text-2xl">
+                <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-primary text-2xl font-semibold text-primary-foreground">
                   {member.name
                     .split(" ")
                     .map((n) => n[0])
                     .join("")}
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="text-xl font-semibold text-foreground mb-2">
                   {member.name}
                 </h3>
-                <p className="text-blue-600 dark:text-blue-400 font-medium mb-3">
+                <p className="text-foreground font-medium mb-3">
                   {member.role}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                <p className="text-muted-foreground text-sm">
                   {member.bio}
                 </p>
               </CardContent>
@@ -185,10 +181,10 @@ export default function AboutPage() {
       {/* Values */}
       <div className="mb-20">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="text-3xl font-bold text-foreground mb-4">
             Our Values
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             The principles that guide everything we do at Fable.
           </p>
         </div>
@@ -197,7 +193,7 @@ export default function AboutPage() {
           {[
             {
               icon: (
-                <Users className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                <Users className="h-8 w-8 text-foreground" />
               ),
               title: "User-Centric",
               description:
@@ -205,7 +201,7 @@ export default function AboutPage() {
             },
             {
               icon: (
-                <Shield className="h-8 w-8 text-green-600 dark:text-green-400" />
+                <Shield className="h-8 w-8 text-foreground" />
               ),
               title: "Privacy First",
               description:
@@ -213,7 +209,7 @@ export default function AboutPage() {
             },
             {
               icon: (
-                <Award className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+                <Award className="h-8 w-8 text-foreground" />
               ),
               title: "Excellence",
               description:
@@ -221,7 +217,7 @@ export default function AboutPage() {
             },
             {
               icon: (
-                <Globe className="h-8 w-8 text-orange-600 dark:text-orange-400" />
+                <Globe className="h-8 w-8 text-foreground" />
               ),
               title: "Accessibility",
               description:
@@ -230,14 +226,14 @@ export default function AboutPage() {
           ].map((value, index) => (
             <Card
               key={index}
-              className="text-center bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+              className="text-center bg-card border-border"
             >
               <CardContent className="p-6">
                 <div className="mb-4">{value.icon}</div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   {value.title}
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-sm text-muted-foreground">
                   {value.description}
                 </p>
               </CardContent>
@@ -246,73 +242,39 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* Company Stats */}
       <div className="mb-20">
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
+        <Card>
           <CardContent className="p-12">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-                Fable by the Numbers
-              </h2>
-              <p className="text-xl text-gray-600 dark:text-gray-400">
-                Growing every day thanks to our amazing users
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
-              <div>
-                <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
-                  50K+
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">
-                  Active Users
-                </div>
-              </div>
-              <div>
-                <div className="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">
-                  1M+
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">
-                  Documents Processed
-                </div>
-              </div>
-              <div>
-                <div className="text-4xl font-bold text-purple-600 dark:text-purple-400 mb-2">
-                  10M+
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">
-                  AI Conversations
-                </div>
-              </div>
-              <div>
-                <div className="text-4xl font-bold text-orange-600 dark:text-orange-400 mb-2">
-                  99.9%
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">Uptime</div>
-              </div>
-            </div>
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground mb-4">
+              A personal project
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl">
+              Fable is a working app for uploading PDFs and chatting with them.
+              Paid plans, teams, and extra file types are unfinished.
+            </p>
           </CardContent>
         </Card>
       </div>
 
       {/* Join Us CTA */}
-      <div className="text-center bg-gray-50 dark:bg-gray-800 p-12 rounded-2xl">
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      <div className="rounded-lg bg-muted p-12 text-center">
+        <h2 className="text-3xl font-bold text-foreground mb-4">
           Join Our Journey
         </h2>
-        <p className="text-xl text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
+        <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
           We&apos;re always looking for talented people who share our passion for
           making AI accessible and useful for everyone.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/pricing"
-            className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+            className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-medium rounded-lg transition-colors"
           >
             Try Fable Today
           </Link>
           <Link
             href="/help-center"
-            className="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium rounded-lg transition-colors"
+            className="inline-flex items-center px-6 py-3 border border-border text-foreground hover:bg-accent font-medium rounded-lg transition-colors"
           >
             Learn More
           </Link>

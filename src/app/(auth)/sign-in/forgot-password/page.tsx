@@ -13,12 +13,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Terminal } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useServerAction } from "zsa-react";
 import { LoaderButton } from "@/components/loader-button";
 import { resetPasswordAction } from "./actions";
 import { useToast } from "@/components/ui/use-toast";
+import { AuthShell } from "@/components/auth-shell";
 
 const registrationSchema = z.object({
   email: z.string().email(),
@@ -52,21 +52,21 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[400px] space-y-6 py-24">
-      <h1 className={"text-center"}>Forgot Password</h1>
-
+    <AuthShell
+      title="Forgot password"
+      description="Enter the email for this account and we will send a reset link."
+    >
       {isSuccess && (
-        <Alert variant="default">
-          <Terminal className="h-4 w-4" />
+        <Alert className="mb-6">
           <AlertTitle>Reset link sent</AlertTitle>
           <AlertDescription>
-            We have sent you an email with a link to reset your password.
+            Check your email for a link to reset your password.
           </AlertDescription>
         </Alert>
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <FormField
             control={form.control}
             name="email"
@@ -77,8 +77,9 @@ export default function ForgotPasswordPage() {
                   <Input
                     {...field}
                     className="w-full"
-                    placeholder="Enter your email"
+                    placeholder="you@example.com"
                     type="email"
+                    autoComplete="email"
                   />
                 </FormControl>
                 <FormMessage />
@@ -87,10 +88,10 @@ export default function ForgotPasswordPage() {
           />
 
           <LoaderButton isLoading={isPending} className="w-full" type="submit">
-            Send Reset Email
+            {isPending ? "Sending…" : "Send reset email"}
           </LoaderButton>
         </form>
       </Form>
-    </div>
+    </AuthShell>
   );
 }

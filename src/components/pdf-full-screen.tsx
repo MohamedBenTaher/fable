@@ -31,8 +31,8 @@ const PdfFullscreen = ({ fileUrl }: PdfFullscreenProps) => {
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 w-6 p-0"
-          aria-label="fullscreen"
+          className="h-10 w-10 p-0"
+          aria-label="Open PDF fullscreen"
         >
           <Expand className="h-3 w-3" />
         </Button>
@@ -47,7 +47,7 @@ const PdfFullscreen = ({ fileUrl }: PdfFullscreenProps) => {
             <Document
               loading={
                 <div className="flex justify-center">
-                  <Loader2 className="my-24 h-6 w-6 animate-spin" />
+                  <Loader2 className="my-24 h-6 w-6 animate-spin motion-reduce:animate-none" />
                 </div>
               }
               onLoadError={() => {

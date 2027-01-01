@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/nabvar";
-import Footer from "@/components/footer";
+import { SiteFooter } from "@/components/site-footer";
 import Providers from "@/components/providers";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -22,7 +22,12 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "Fable",
-  description: "Personal project for uploading PDFs and chatting with them.",
+  description: "Upload a PDF and ask questions about it.",
+  openGraph: {
+    title: "Fable",
+    description: "Upload a PDF and ask questions about it.",
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({
@@ -33,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased grainy`}
+        className={`${geistSans.variable} ${geistMono.variable} flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -43,10 +48,20 @@ export default function RootLayout({
         >
           <PaddleProvider>
             <Providers>
-              <Navbar />
-              {children}
-              <Footer />
-              <Toaster />
+              <div className="flex min-h-dvh flex-col">
+                <a
+                  href="#content"
+                  className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-toast focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+                >
+                  Skip to content
+                </a>
+                <Navbar />
+                <div id="content" className="flex min-h-0 flex-1 flex-col">
+                  {children}
+                </div>
+                <SiteFooter />
+                <Toaster />
+              </div>
             </Providers>
           </PaddleProvider>
         </ThemeProvider>

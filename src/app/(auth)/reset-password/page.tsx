@@ -13,14 +13,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { changePasswordAction } from "./actions";
 import { LoaderButton } from "@/components/loader-button";
 import { useServerAction } from "zsa-react";
+import { AuthShell } from "@/components/auth-shell";
 
 const registrationSchema = z
   .object({
@@ -57,88 +56,76 @@ export default function ResetPasswordPage({
     });
   }
 
+  if (isSuccess) {
+    return (
+      <AuthShell title="Password updated" description="You can sign in with the new password.">
+        <Alert className="mb-6">
+          <AlertTitle>Password updated</AlertTitle>
+          <AlertDescription>Your password has been changed.</AlertDescription>
+        </Alert>
+        <Button asChild className="w-full">
+          <Link href="/sign-in/email">Sign in with the new password</Link>
+        </Button>
+      </AuthShell>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-[400px] space-y-6 py-24">
-      {isSuccess && (
-        <>
-          <h1 className={cn("text-center")}>Password Updated</h1>
-          <Alert variant="default">
-            <Terminal className="h-4 w-4" />
-            <AlertTitle>Password updated</AlertTitle>
-            <AlertDescription>
-              Your password has been successfully updated.
-            </AlertDescription>
-          </Alert>
-
-          <Button variant="default" asChild className="w-full">
-            <Link href="/sign-in/email">Login with New Password</Link>
-          </Button>
-        </>
+    <AuthShell title="Change password" description="Choose a new password for this account.">
+      {error && (
+        <Alert variant="destructive" className="mb-6">
+          <AlertTitle>Could not update the password</AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+        </Alert>
       )}
 
-      {!isSuccess && (
-        <>
-          <h1 className={"text-center"}>Change Password</h1>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>New password</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    className="w-full"
+                    placeholder="At least 8 characters"
+                    type="password"
+                    autoComplete="new-password"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-          {error && (
-            <Alert variant="destructive">
-              <Terminal className="h-4 w-4" />
-              <AlertTitle>Uhoh, something went wrong</AlertTitle>
-              <AlertDescription>{error.message}</AlertDescription>
-            </Alert>
-          )}
+          <FormField
+            control={form.control}
+            name="passwordConfirmation"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirm password</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    className="w-full"
+                    placeholder="Repeat the new password"
+                    type="password"
+                    autoComplete="new-password"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        className="w-full"
-                        placeholder="Enter your new password"
-                        type="password"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="passwordConfirmation"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        className="w-full"
-                        placeholder="Enter Confirm your Password"
-                        type="password"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <LoaderButton
-                isLoading={isPending}
-                className="w-full"
-                type="submit"
-              >
-                Change Password
-              </LoaderButton>
-            </form>
-          </Form>
-        </>
-      )}
-    </div>
+          <LoaderButton isLoading={isPending} className="w-full" type="submit">
+            {isPending ? "Saving…" : "Change password"}
+          </LoaderButton>
+        </form>
+      </Form>
+    </AuthShell>
   );
 }

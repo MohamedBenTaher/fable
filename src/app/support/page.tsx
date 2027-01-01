@@ -9,10 +9,10 @@ export default function SupportPage() {
   return (
     <MaxWidthWrapper className="py-24">
       <div className="text-center mb-16">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
+        <h1 className="text-4xl font-bold text-foreground mb-4">
           How can we help you?
         </h1>
-        <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
           Fable is a personal project. Use the help center for common questions,
           or open a GitHub issue if something is broken.
         </p>
@@ -21,11 +21,11 @@ export default function SupportPage() {
       <div className="grid grid-cols-1 md:grid-cols-1 gap-8 mb-16 max-w-xl mx-auto">
         <Card className="text-center">
           <CardHeader>
-            <Github className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+            <Github className="h-12 w-12 text-foreground mx-auto mb-4" />
             <CardTitle>GitHub issues</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Report bugs, setup problems, or questions about the current app
               on GitHub.
             </p>
@@ -39,20 +39,20 @@ export default function SupportPage() {
       </div>
 
       <div className="mb-16">
-        <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">
+        <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
           Quick Help
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <Search className="h-8 w-8 text-blue-600 mx-auto mb-3" />
+              <Search className="h-8 w-8 text-foreground mx-auto mb-3" />
               <h3 className="font-semibold mb-2">Getting Started</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <p className="text-sm text-muted-foreground mb-3">
                 Learn the basics of using Fable
               </p>
               <Link
                 href="/help-center"
-                className="text-blue-600 text-sm hover:underline"
+                className="text-foreground text-sm hover:underline"
               >
                 View Guide →
               </Link>
@@ -63,12 +63,12 @@ export default function SupportPage() {
             <CardContent className="p-6 text-center">
               <FileText className="h-8 w-8 text-green-600 mx-auto mb-3" />
               <h3 className="font-semibold mb-2">Document Upload</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <p className="text-sm text-muted-foreground mb-3">
                 Troubleshoot file upload issues
               </p>
               <Link
                 href="/help-center"
-                className="text-blue-600 text-sm hover:underline"
+                className="text-foreground text-sm hover:underline"
               >
                 Learn More →
               </Link>
@@ -79,12 +79,12 @@ export default function SupportPage() {
             <CardContent className="p-6 text-center">
               <Shield className="h-8 w-8 text-orange-600 mx-auto mb-3" />
               <h3 className="font-semibold mb-2">Security & Privacy</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <p className="text-sm text-muted-foreground mb-3">
                 Learn about data protection
               </p>
               <Link
                 href="/security"
-                className="text-blue-600 text-sm hover:underline"
+                className="text-foreground text-sm hover:underline"
               >
                 Read More →
               </Link>

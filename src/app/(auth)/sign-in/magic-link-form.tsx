@@ -46,7 +46,7 @@ export function MagicLinkForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
           name="email"
@@ -57,8 +57,9 @@ export function MagicLinkForm() {
                 <Input
                   {...field}
                   className="w-full"
-                  placeholder="Enter your email"
+                  placeholder="you@example.com"
                   type="email"
+                  autoComplete="email"
                 />
               </FormControl>
               <FormMessage />
@@ -66,7 +67,7 @@ export function MagicLinkForm() {
           )}
         />
         <LoaderButton isLoading={isPending} className="w-full" type="submit">
-          Sign in with magic link
+          {isPending ? "Sending link…" : "Send magic link"}
         </LoaderButton>
       </form>
     </Form>

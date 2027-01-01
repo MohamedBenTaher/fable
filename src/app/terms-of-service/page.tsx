@@ -5,10 +5,10 @@ export default function TermsOfServicePage() {
     <MaxWidthWrapper className="py-24">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-4xl font-bold text-foreground mb-4">
             Terms of Service
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Last updated:{" "}
             {new Date().toLocaleDateString("en-US", {
               year: "numeric",
@@ -20,10 +20,10 @@ export default function TermsOfServicePage() {
 
         <div className="prose prose-lg max-w-none">
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Agreement to Terms
             </h2>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-foreground leading-relaxed">
               By accessing and using Fable&apos;s AI-powered document analysis
               service, you agree to be bound by these Terms of Service
               (&quot;Terms&quot;). If you do not agree to these Terms, please do
@@ -32,13 +32,13 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Description of Service
             </h2>
-            <p className="text-gray-700 mb-4">
+            <p className="text-foreground mb-4">
               Fable provides an AI-powered platform that allows users to:
             </p>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>
                 Upload and analyze documents using artificial intelligence
               </li>
@@ -50,13 +50,13 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               User Accounts and Registration
             </h2>
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Account Creation
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mb-4">
+            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
               <li>
                 You must provide accurate and complete information when creating
                 an account
@@ -69,10 +69,10 @@ export default function TermsOfServicePage() {
               <li>One person or entity may maintain only one account</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Account Responsibility
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>
                 You are responsible for all activities that occur under your
                 account
@@ -86,7 +86,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Acceptable Use Policy
             </h2>
             <div className="bg-red-50 p-6 rounded-lg mb-4">
@@ -99,10 +99,10 @@ export default function TermsOfServicePage() {
               </p>
             </div>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               You may NOT:
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>
                 Upload content that is illegal, harmful, threatening, or abusive
               </li>
@@ -119,14 +119,14 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Content and Intellectual Property
             </h2>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Your Content
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mb-4">
+            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
               <li>
                 You retain ownership of all documents and content you upload
               </li>
@@ -143,10 +143,10 @@ export default function TermsOfServicePage() {
               </li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Our Platform
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>
                 Fable retains all rights to our platform, AI models, and
                 technology
@@ -162,14 +162,14 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Subscription and Payment Terms
             </h2>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Billing
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mb-4">
+            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
               <li>
                 Subscription fees are billed in advance on a monthly or annual
                 basis
@@ -184,10 +184,10 @@ export default function TermsOfServicePage() {
               </li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Cancellation
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>
                 You may cancel your subscription at any time from your account
                 settings
@@ -201,19 +201,19 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Privacy and Data Protection
             </h2>
-            <p className="text-gray-700 mb-4">
+            <p className="text-foreground mb-4">
               Your privacy is important to us. Our collection and use of
               personal information is governed by our Privacy Policy, which is
               incorporated into these Terms by reference.
             </p>
-            <div className="bg-blue-50 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            <div className="bg-muted p-6 rounded-lg">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 🔒 Data Security Promise
               </h3>
-              <ul className="list-disc list-inside text-blue-800 space-y-1">
+              <ul className="list-disc list-inside text-muted-foreground space-y-1">
                 <li>We encrypt your data in transit and at rest</li>
                 <li>We never use your content to train our AI models</li>
                 <li>We implement industry-standard security measures</li>
@@ -223,14 +223,14 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Service Availability and Limitations
             </h2>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Service Level
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mb-4">
+            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
               <li>
                 We strive for 99.9% uptime but do not guarantee uninterrupted
                 service
@@ -245,10 +245,10 @@ export default function TermsOfServicePage() {
               </li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Usage Limits
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>Usage limits vary by subscription plan</li>
               <li>Excessive usage may result in service throttling</li>
               <li>
@@ -258,7 +258,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Disclaimers and Limitations of Liability
             </h2>
 
@@ -272,10 +272,10 @@ export default function TermsOfServicePage() {
               </p>
             </div>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Service Disclaimers
             </h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mb-4">
+            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
               <li>
                 Our service is provided &quot;as is&quot; without warranties of
                 any kind
@@ -288,10 +288,10 @@ export default function TermsOfServicePage() {
               <li>Users should verify important information independently</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+            <h3 className="text-xl font-semibold text-foreground mb-3">
               Limitation of Liability
             </h3>
-            <p className="text-gray-700 mb-4">
+            <p className="text-foreground mb-4">
               To the maximum extent permitted by law, Fable shall not be liable
               for any indirect, incidental, special, consequential, or punitive
               damages, including but not limited to loss of profits, data, or
@@ -300,10 +300,10 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Indemnification
             </h2>
-            <p className="text-gray-700">
+            <p className="text-foreground">
               You agree to indemnify and hold harmless Fable from any claims,
               damages, or expenses arising from your use of the service,
               violation of these Terms, or infringement of any rights of another
@@ -312,10 +312,10 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Termination
             </h2>
-            <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <ul className="list-disc list-inside text-foreground space-y-2">
               <li>
                 Either party may terminate the agreement at any time with or
                 without cause
@@ -336,10 +336,10 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Governing Law and Disputes
             </h2>
-            <p className="text-gray-700 mb-4">
+            <p className="text-foreground mb-4">
               These Terms are governed by the laws of California, United States.
               Any disputes will be resolved through binding arbitration in San
               Francisco, California.
@@ -347,10 +347,10 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Changes to Terms
             </h2>
-            <p className="text-gray-700">
+            <p className="text-foreground">
               We may modify these Terms at any time. Material changes will be
               communicated via email or platform notification at least 30 days
               before taking effect. Your continued use constitutes acceptance of
@@ -359,16 +359,16 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Contact Information
             </h2>
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <p className="text-gray-700 mb-4">
+            <div className="rounded-lg bg-muted p-6">
+              <p className="text-foreground mb-4">
                 If you have questions about these Terms of Service, open an
                 issue on{" "}
                 <a
                   href="https://github.com/MohamedBenTaher/fable/issues"
-                  className="text-blue-600 hover:underline"
+                  className="text-foreground hover:underline"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -380,10 +380,10 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Severability
             </h2>
-            <p className="text-gray-700">
+            <p className="text-foreground">
               If any provision of these Terms is found to be unenforceable, the
               remaining provisions will continue in full force and effect.
             </p>

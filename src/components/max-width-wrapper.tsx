@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils"; // Ensure this import is correct
+import { cn } from "@/lib/utils";
 
 interface MaxWidthWrapperProps {
   className?: string;
@@ -11,12 +11,7 @@ const MaxWidthWrapper: React.FC<MaxWidthWrapperProps> = ({
   children,
 }) => {
   return (
-    <div
-      className={cn(
-        'mx-auto w-full max-w-screen-xl px-2.5 md:px-20',
-        className
-      )}
-    >
+    <div className={cn("mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8", className)}>
       {children}
     </div>
   );

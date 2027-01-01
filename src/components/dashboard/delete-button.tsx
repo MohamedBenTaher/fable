@@ -1,4 +1,3 @@
-// DeleteButton.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -15,8 +14,14 @@ const DeleteButton: React.FC<DeleteButtonProps> = ({
   onDeleteSuccess,
 }) => {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const handleDelete = async () => {
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+
     setIsDeleting(true);
     try {
       const response = await fetch("/api/files", {
@@ -34,6 +39,7 @@ const DeleteButton: React.FC<DeleteButtonProps> = ({
       console.error("Failed to delete file:", error);
     } finally {
       setIsDeleting(false);
+      setConfirming(false);
     }
   };
 
@@ -41,15 +47,16 @@ const DeleteButton: React.FC<DeleteButtonProps> = ({
     <Button
       onClick={handleDelete}
       size="sm"
-      className="w-full"
-      variant="destructive"
+      className="w-full justify-start"
+      variant="ghost"
       disabled={isDeleting}
     >
       {isDeleting ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" />
       ) : (
-        <Trash className="h-4 w-4" />
+        <Trash className="mr-2 h-4 w-4" />
       )}
+      {confirming ? "Confirm delete" : "Delete"}
     </Button>
   );
 };
