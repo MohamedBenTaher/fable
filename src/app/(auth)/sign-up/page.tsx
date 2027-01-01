@@ -18,7 +18,8 @@ import { signUpAction } from "./actions";
 import { LoaderButton } from "@/components/loader-button";
 import { useToast } from "@/components/ui/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
+import Link from "next/link";
 
 const registrationSchema = z
   .object({
@@ -58,11 +59,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[400px] space-y-6 py-24">
-      <h1 className={"text-center"}>Sign Up</h1>
-
+    <AuthShell
+      title="Create an account"
+      description="Use an email and password. You can also sign in with Google or GitHub."
+    >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <FormField
             control={form.control}
             name="email"
@@ -73,8 +75,9 @@ export default function RegisterPage() {
                   <Input
                     {...field}
                     className="w-full"
-                    placeholder="Enter your email"
+                    placeholder="you@example.com"
                     type="email"
+                    autoComplete="email"
                   />
                 </FormControl>
                 <FormMessage />
@@ -92,8 +95,9 @@ export default function RegisterPage() {
                   <Input
                     {...field}
                     className="w-full"
-                    placeholder="Enter your password"
+                    placeholder="At least 8 characters"
                     type="password"
+                    autoComplete="new-password"
                   />
                 </FormControl>
                 <FormMessage />
@@ -106,13 +110,14 @@ export default function RegisterPage() {
             name="passwordConfirmation"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Confirm Password</FormLabel>
+                <FormLabel>Confirm password</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
                     className="w-full"
-                    placeholder="Enter Confirm your Password"
+                    placeholder="Repeat your password"
                     type="password"
+                    autoComplete="new-password"
                   />
                 </FormControl>
                 <FormMessage />
@@ -122,17 +127,22 @@ export default function RegisterPage() {
 
           {error && (
             <Alert variant="destructive">
-              <Terminal className="h-4 w-4" />
-              <AlertTitle>Uhoh, we couldn&apos;t log you in</AlertTitle>
+              <AlertTitle>Could not create the account</AlertTitle>
               <AlertDescription>{error.message}</AlertDescription>
             </Alert>
           )}
 
           <LoaderButton isLoading={isPending} className="w-full" type="submit">
-            Register
+            {isPending ? "Creating account…" : "Create account"}
           </LoaderButton>
         </form>
       </Form>
-    </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link href="/sign-in" className="text-foreground underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

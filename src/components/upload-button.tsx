@@ -191,56 +191,50 @@ const UploadDropZone = ({ user }: { user: User }) => {
     });
 
   return (
-    <div className="p-6">
+    <div className="pt-2">
       <div
         {...getRootProps()}
         className={cn(
-          "border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 ease-in-out",
+          "cursor-pointer rounded-lg border border-dashed border-input bg-muted/40 px-6 py-10 text-center transition-[border-color,background-color] duration-150 ease-out",
           isDragActive
-            ? "border-blue-500 bg-blue-50 scale-[1.02]"
-            : "border-gray-300 hover:border-gray-400 hover:bg-gray-50",
+            ? "border-foreground bg-accent"
+            : "hover:border-foreground/40 hover:bg-accent/60",
           uploading && "pointer-events-none"
         )}
       >
         <input {...getInputProps()} />
 
-        <div className="flex flex-col items-center space-y-4">
+        <div className="flex flex-col items-center gap-4">
           {!uploading ? (
             <>
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                <Upload className="w-8 h-8 text-blue-600" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-background shadow-raised">
+                <Upload className="h-5 w-5 text-foreground" />
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  {isDragActive ? "Drop your PDF here" : "Upload your PDF"}
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold">
+                  {isDragActive ? "Drop your PDF here" : "Upload a PDF"}
                 </h3>
-                <p className="text-sm text-gray-500">
-                  Drag and drop your file here, or click to browse
+                <p className="text-sm text-muted-foreground">
+                  Drag and drop a file here, or click to browse
                 </p>
-                <p className="text-xs text-gray-400">PDF up to 4MB</p>
+                <p className="text-xs text-muted-foreground">PDF up to 4MB</p>
               </div>
             </>
           ) : (
-            <div className="space-y-4 w-full max-w-sm">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-full max-w-sm space-y-4">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-background shadow-raised">
                 {isComplete ? (
-                  <CheckCircle className="w-8 h-8 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-foreground" />
                 ) : (
-                  <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin text-foreground motion-reduce:animate-none" />
                 )}
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  {uploadStatus}
-                </h3>
-                <Progress
-                  value={uploadProgress}
-                  className="h-2"
-                  indicatorColor={isComplete ? "bg-green-500" : "bg-blue-500"}
-                />
-                <p className="text-sm text-gray-500">
+                <h3 className="text-base font-semibold">{uploadStatus}</h3>
+                <Progress value={uploadProgress} className="h-1.5" />
+                <p className="text-sm tabular-nums text-muted-foreground">
                   {uploadProgress}% complete
                 </p>
               </div>
@@ -248,15 +242,15 @@ const UploadDropZone = ({ user }: { user: User }) => {
           )}
 
           {acceptedFiles[0] && !uploading && (
-            <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center space-x-3 max-w-sm w-full">
-              <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                <File className="w-5 h-5 text-red-600" />
+            <div className="flex w-full max-w-sm items-center gap-3 rounded-md bg-background px-3 py-3 text-left shadow-raised">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted">
+                <File className="h-4 w-4" />
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">
                   {acceptedFiles[0].name}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {(acceptedFiles[0].size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>
@@ -274,16 +268,14 @@ function UploadButton({ user }: { user: User }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="bg-blue-600 hover:bg-blue-700 shadow-sm">
-          <Upload className="w-4 h-4 mr-2" />
+        <Button size="lg">
+          <Upload className="mr-2 h-4 w-4" />
           Upload PDF
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-center">
-            Upload Document
-          </DialogTitle>
+          <DialogTitle>Upload a document</DialogTitle>
         </DialogHeader>
         <UploadDropZone user={user} />
       </DialogContent>

@@ -4,40 +4,34 @@ import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { User } from "@/db/schema";
 import FileListWrapper from "./file-list-wrapper";
-import Skeleton from "react-loading-skeleton";
 
 export default async function DashboardPage() {
   const user: User | null = (await getCurrentUser()) ?? null;
   if (!user) redirect("/sign-in");
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="space-y-2">
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                My Documents
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                Upload and chat with your PDF documents using AI
-              </p>
-            </div>
-            <UploadButton user={user} />
+    <div className="min-h-[calc(100dvh-8rem)] bg-background">
+      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight">Documents</h1>
+            <p className="mt-2 text-muted-foreground">
+              Upload a PDF, wait for processing, then open it to chat.
+            </p>
           </div>
+          <UploadButton user={user} />
         </div>
 
-        {/* Content */}
         <Suspense
           fallback={
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <div
-                  key={i}
-                  className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6"
-                >
-                  <Skeleton height={200} />
+            <div className="divide-y divide-border rounded-lg bg-card shadow-raised">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4 px-4 py-5">
+                  <div className="h-10 w-10 rounded-md bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-48 rounded bg-muted" />
+                    <div className="h-3 w-32 rounded bg-muted" />
+                  </div>
                 </div>
               ))}
             </div>

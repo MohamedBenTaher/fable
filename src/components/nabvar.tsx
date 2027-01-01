@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import MaxWidthWrapper from "./max-width-wrapper";
 import Link from "next/link";
 import { buttonVariants } from "./ui/button";
-import { ArrowRight, LogOut, User, Info } from "lucide-react";
+import { LogOut, User, Info, Menu, X } from "lucide-react";
 import { getCurrentUserAction } from "@/lib/session-actions";
 import {
   DropdownMenu,
@@ -17,6 +17,8 @@ import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import ProfileCompletionBanner from "./profile-completion-banner";
 import { ThemeToggle } from "./theme-toggle";
+import { FableWordmark } from "./logo";
+import { cn } from "@/lib/utils";
 
 interface User {
   id: number;
@@ -26,6 +28,7 @@ interface User {
 function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     getCurrentUserAction()
@@ -76,62 +79,44 @@ function Navbar() {
     return email.charAt(0).toUpperCase();
   };
 
+  const navLinkClass =
+    "text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground";
+
   return (
     <>
-      {/* Profile Completion Banner */}
       {user && <ProfileCompletionBanner />}
 
-      {/* Main Navbar */}
-      <div className="sticky h-14 inset-x-0 top-0 z-30 w-full border-b border-gray-200 dark:border-gray-800 bg-white/75 dark:bg-gray-900/75 backdrop-blur-md transition-all">
+      <header className="sticky inset-x-0 top-0 z-dropdown w-full bg-background/95 hairline-b backdrop-blur-sm">
         <MaxWidthWrapper>
-          <div className="flex h-14 items-center justify-between border-b border-zinc-200 dark:border-zinc-800">
-            <Link href="/" className="flex z-40 font-semibold">
-              <span className="text-2xl text-gray-900 dark:text-white">
-                Fable.
-              </span>
+          <div className="flex h-14 items-center justify-between">
+            <Link href="/" className="flex items-center" aria-label="Fable home">
+              <FableWordmark />
             </Link>
 
-            <div className="hidden items-center space-x-4 sm:flex">
+            <div className="hidden items-center gap-1 sm:flex">
               {isLoading ? (
-                // Loading skeleton
-                <div className="flex items-center space-x-4">
-                  <div className="h-8 w-16 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
-                  <div className="h-8 w-8 bg-gray-200 dark:bg-gray-700 animate-pulse rounded-full"></div>
+                <div className="flex items-center gap-3" aria-hidden="true">
+                  <div className="h-8 w-16 rounded-md bg-muted" />
+                  <div className="h-8 w-8 rounded-full bg-muted" />
                 </div>
               ) : user ? (
-                // Authenticated user menu
                 <>
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/dashboard"
-                  >
+                  <Link className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-muted-foreground")} href="/dashboard">
                     Dashboard
                   </Link>
-
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/help-center"
-                  >
-                    Help Center
+                  <Link className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-muted-foreground")} href="/help-center">
+                    Help
                   </Link>
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/about"
-                  >
+                  <Link className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-muted-foreground")} href="/about">
                     About
                   </Link>
-
                   <ThemeToggle />
-
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="h-8 w-8 rounded-full p-0"
-                      >
+                      <Button variant="ghost" className="h-10 w-10 rounded-full p-0" aria-label="Account menu">
                         <Avatar className="h-8 w-8">
-                          <AvatarImage src="" alt={user.email} />
-                          <AvatarFallback className="bg-blue-600 text-white text-sm">
+                          <AvatarImage src="" alt="" />
+                          <AvatarFallback className="bg-primary text-xs text-primary-foreground">
                             {getUserInitials(user.email)}
                           </AvatarFallback>
                         </Avatar>
@@ -140,10 +125,8 @@ function Navbar() {
                     <DropdownMenuContent align="end" className="w-56">
                       <div className="flex items-center justify-start gap-2 p-2">
                         <div className="flex flex-col space-y-1 leading-none">
-                          <p className="font-medium text-sm">{user.email}</p>
-                          <p className="text-xs text-muted-foreground">
-                            Free Plan
-                          </p>
+                          <p className="text-sm font-medium">{user.email}</p>
+                          <p className="text-xs text-muted-foreground">Free plan</p>
                         </div>
                       </div>
                       <DropdownMenuSeparator />
@@ -167,7 +150,7 @@ function Navbar() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        className="cursor-pointer text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400"
+                        className="cursor-pointer text-destructive focus:text-destructive"
                         onClick={handleLogout}
                       >
                         <LogOut className="mr-2 h-4 w-4" />
@@ -177,48 +160,93 @@ function Navbar() {
                   </DropdownMenu>
                 </>
               ) : (
-                // Unauthenticated user menu
                 <>
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/about"
-                  >
+                  <Link className={navLinkClass + " px-3 py-2"} href="/about">
                     About
                   </Link>
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/pricing"
-                  >
+                  <Link className={navLinkClass + " px-3 py-2"} href="/pricing">
                     Pricing
                   </Link>
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/help-center"
-                  >
-                    Help Center
+                  <Link className={navLinkClass + " px-3 py-2"} href="/help-center">
+                    Help
                   </Link>
-
                   <ThemeToggle />
-
-                  <Link
-                    className={buttonVariants({ size: "sm", variant: "ghost" })}
-                    href="/sign-in"
-                  >
+                  <Link className={buttonVariants({ size: "sm", variant: "ghost" })} href="/sign-in">
                     Sign in
                   </Link>
-                  <Link
-                    className={buttonVariants({ size: "sm" })}
-                    href="/pricing"
-                  >
-                    Get started
-                    <ArrowRight className="ml-1.5 h-5 w-5" />
+                  <Link className={buttonVariants({ size: "sm" })} href="/sign-up">
+                    Create account
                   </Link>
                 </>
               )}
             </div>
+
+            <div className="flex items-center gap-1 sm:hidden">
+              <ThemeToggle />
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </Button>
+            </div>
           </div>
+
+          {menuOpen ? (
+            <nav id="mobile-nav" className="flex flex-col gap-1 pb-4 sm:hidden">
+              {user ? (
+                <>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/dashboard" onClick={() => setMenuOpen(false)}>
+                    Dashboard
+                  </Link>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/help-center" onClick={() => setMenuOpen(false)}>
+                    Help
+                  </Link>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/about" onClick={() => setMenuOpen(false)}>
+                    About
+                  </Link>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/profile" onClick={() => setMenuOpen(false)}>
+                    Profile
+                  </Link>
+                  <button
+                    type="button"
+                    className="rounded-md px-3 py-3 text-left text-sm text-destructive"
+                    onClick={handleLogout}
+                  >
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/about" onClick={() => setMenuOpen(false)}>
+                    About
+                  </Link>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/pricing" onClick={() => setMenuOpen(false)}>
+                    Pricing
+                  </Link>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/help-center" onClick={() => setMenuOpen(false)}>
+                    Help
+                  </Link>
+                  <Link className="rounded-md px-3 py-3 text-sm" href="/sign-in" onClick={() => setMenuOpen(false)}>
+                    Sign in
+                  </Link>
+                  <Link
+                    className={cn(buttonVariants(), "mt-2")}
+                    href="/sign-up"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Create account
+                  </Link>
+                </>
+              )}
+            </nav>
+          ) : null}
         </MaxWidthWrapper>
-      </div>
+      </header>
     </>
   );
 }

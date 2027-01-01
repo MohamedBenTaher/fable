@@ -166,24 +166,24 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
-          <p className="text-gray-600 font-medium">Loading your profile...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-foreground border-t-transparent"></div>
+          <p className="text-muted-foreground font-medium">Loading your profile...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <h1 className="text-4xl font-bold text-foreground">
             Your Profile
           </h1>
-          <p className="mt-2 text-gray-600 text-lg">
+          <p className="mt-2 text-muted-foreground text-lg">
             Manage your account settings and preferences
           </p>
         </div>
@@ -192,7 +192,7 @@ export default function ProfilePage() {
           {/* Left Column - Profile Info */}
           <div className="lg:col-span-2 space-y-6">
             {/* Profile Overview Card */}
-            <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-raised">
               <CardHeader className="pb-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-4">
@@ -202,7 +202,7 @@ export default function ProfilePage() {
                           src={profile?.image || ""}
                           alt={user?.email || ""}
                         />
-                        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-2xl font-bold">
+                        <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">
                           {user?.email ? getUserInitials(user.email) : "U"}
                         </AvatarFallback>
                       </Avatar>
@@ -216,22 +216,22 @@ export default function ProfilePage() {
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center space-x-2">
-                        <h2 className="text-2xl font-bold text-gray-900">
+                        <h2 className="text-2xl font-bold text-foreground">
                           {profile?.displayName || "Complete your profile"}
                         </h2>
                         {isPremium && (
-                          <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white">
+                          <Badge className="bg-secondary text-secondary-foreground">
                             <Crown className="h-3 w-3 mr-1" />
                             Premium
                           </Badge>
                         )}
                       </div>
-                      <p className="text-gray-600">{user?.email}</p>
+                      <p className="text-muted-foreground">{user?.email}</p>
                       <div className="flex items-center space-x-2">
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           Profile completion:
                         </span>
-                        <span className="text-sm font-medium text-blue-600">
+                        <span className="text-sm font-medium text-foreground">
                           {Math.round(profileCompletion)}%
                         </span>
                       </div>
@@ -244,7 +244,7 @@ export default function ProfilePage() {
                   <Progress
                     value={profileCompletion}
                     className="h-2"
-                    indicatorColor="bg-gradient-to-r from-blue-500 to-indigo-600"
+                    indicatorColor="bg-primary"
                   />
                 </div>
               </CardHeader>
@@ -261,8 +261,8 @@ export default function ProfilePage() {
                       name="displayName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center space-x-2 text-gray-700 font-medium">
-                            <User className="h-4 w-4 text-blue-600" />
+                          <FormLabel className="flex items-center space-x-2 text-foreground font-medium">
+                            <User className="h-4 w-4 text-foreground" />
                             <span>Display Name *</span>
                           </FormLabel>
                           <FormControl>
@@ -270,9 +270,9 @@ export default function ProfilePage() {
                               <Input
                                 {...field}
                                 placeholder="Enter your display name"
-                                className="pl-4 pr-10 h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 transition-colors"
+                                className="pl-4 pr-10 h-12 border-border focus-visible:ring-ring transition-colors"
                               />
-                              <Edit3 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                              <Edit3 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             </div>
                           </FormControl>
                           <FormMessage />
@@ -286,7 +286,7 @@ export default function ProfilePage() {
                       name="country"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center space-x-2 text-gray-700 font-medium">
+                          <FormLabel className="flex items-center space-x-2 text-foreground font-medium">
                             <MapPin className="h-4 w-4 text-green-600" />
                             <span>Country</span>
                           </FormLabel>
@@ -295,9 +295,9 @@ export default function ProfilePage() {
                               <Input
                                 {...field}
                                 placeholder="Enter your country"
-                                className="pl-4 pr-10 h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 transition-colors"
+                                className="pl-4 pr-10 h-12 border-border focus-visible:ring-ring transition-colors"
                               />
-                              <Edit3 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                              <Edit3 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             </div>
                           </FormControl>
                           <FormMessage />
@@ -311,7 +311,7 @@ export default function ProfilePage() {
                       name="bio"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center space-x-2 text-gray-700 font-medium">
+                          <FormLabel className="flex items-center space-x-2 text-foreground font-medium">
                             <FileText className="h-4 w-4 text-purple-600" />
                             <span>Bio</span>
                           </FormLabel>
@@ -319,13 +319,13 @@ export default function ProfilePage() {
                             <Textarea
                               {...field}
                               placeholder="Tell us about yourself..."
-                              className="min-h-[120px] border-gray-200 focus:border-blue-500 focus:ring-blue-500 transition-colors resize-none"
+                              className="min-h-[120px] border-border focus-visible:ring-ring transition-colors resize-none"
                               maxLength={500}
                             />
                           </FormControl>
                           <div className="flex justify-between items-center">
                             <FormMessage />
-                            <span className="text-sm text-gray-500">
+                            <span className="text-sm text-muted-foreground">
                               {form.watch("bio")?.length || 0}/500
                             </span>
                           </div>
@@ -346,7 +346,7 @@ export default function ProfilePage() {
                       <Button
                         type="submit"
                         disabled={isSaving}
-                        className="px-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                        className="px-6"
                       >
                         {isSaving ? (
                           <div className="flex items-center space-x-2">
@@ -370,25 +370,25 @@ export default function ProfilePage() {
           {/* Right Column - Account Type & Premium */}
           <div className="space-y-6">
             {/* Account Type Card */}
-            <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-raised">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   {isPremium ? (
                     <Crown className="h-5 w-5 text-yellow-500" />
                   ) : (
-                    <Star className="h-5 w-5 text-gray-500" />
+                    <Star className="h-5 w-5 text-muted-foreground" />
                   )}
                   <span>Account Type</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Current Plan:</span>
+                  <span className="text-muted-foreground">Current Plan:</span>
                   <Badge
                     variant={isPremium ? "default" : "secondary"}
                     className={
                       isPremium
-                        ? "bg-gradient-to-r from-yellow-400 to-orange-500"
+                        ? "bg-primary"
                         : ""
                     }
                   >
@@ -417,37 +417,37 @@ export default function ProfilePage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+                    <div className="rounded-lg bg-muted p-4">
                       <div className="flex items-center space-x-2 mb-2">
-                        <Zap className="h-5 w-5 text-blue-600" />
-                        <span className="font-semibold text-blue-900">
+                        <Zap className="h-5 w-5 text-foreground" />
+                        <span className="font-semibold text-foreground">
                           Upgrade to Premium
                         </span>
                       </div>
-                      <p className="text-sm text-blue-700 mb-4">
+                      <p className="text-sm text-muted-foreground mb-4">
                         Unlock powerful features and get the most out of Fable
                       </p>
 
                       <div className="space-y-2 mb-4">
-                        <div className="flex items-center space-x-2 text-blue-600">
+                        <div className="flex items-center space-x-2 text-foreground">
                           <CheckCircle className="h-4 w-4" />
                           <span className="text-sm">Unlimited PDF uploads</span>
                         </div>
-                        <div className="flex items-center space-x-2 text-blue-600">
+                        <div className="flex items-center space-x-2 text-foreground">
                           <CheckCircle className="h-4 w-4" />
                           <span className="text-sm">Advanced AI analysis</span>
                         </div>
-                        <div className="flex items-center space-x-2 text-blue-600">
+                        <div className="flex items-center space-x-2 text-foreground">
                           <CheckCircle className="h-4 w-4" />
                           <span className="text-sm">Priority support</span>
                         </div>
-                        <div className="flex items-center space-x-2 text-blue-600">
+                        <div className="flex items-center space-x-2 text-foreground">
                           <CheckCircle className="h-4 w-4" />
                           <span className="text-sm">Export & sharing</span>
                         </div>
                       </div>
 
-                      <Button className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
+                      <Button className="w-full">
                         <Crown className="h-4 w-4 mr-2" />
                         Upgrade to Premium
                       </Button>
@@ -456,10 +456,10 @@ export default function ProfilePage() {
                     <Separator />
 
                     <div className="text-center">
-                      <p className="text-sm text-gray-500 mb-2">
+                      <p className="text-sm text-muted-foreground mb-2">
                         Free Plan Limits:
                       </p>
-                      <div className="grid grid-cols-1 gap-2 text-xs text-gray-600">
+                      <div className="grid grid-cols-1 gap-2 text-xs text-muted-foreground">
                         <div>• 5 PDF uploads per month</div>
                         <div>• Basic AI responses</div>
                         <div>• Standard support</div>
@@ -471,22 +471,22 @@ export default function ProfilePage() {
             </Card>
 
             {/* Quick Stats Card */}
-            <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-raised">
               <CardHeader>
                 <CardTitle className="text-lg">Quick Stats</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Documents uploaded:</span>
+                  <span className="text-muted-foreground">Documents uploaded:</span>
                   <Badge variant="outline">0</Badge>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Conversations:</span>
+                  <span className="text-muted-foreground">Conversations:</span>
                   <Badge variant="outline">0</Badge>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Member since:</span>
-                  <span className="text-sm text-gray-500">
+                  <span className="text-muted-foreground">Member since:</span>
+                  <span className="text-sm text-muted-foreground">
                     {new Date().toLocaleDateString()}
                   </span>
                 </div>

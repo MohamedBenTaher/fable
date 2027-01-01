@@ -102,19 +102,18 @@ function PdfRenderer({ file }: PdfRendererProps) {
 
   if (!pdfUrl) {
     return (
-      <div className="h-full flex items-center justify-center bg-gray-50">
+      <div className="flex h-full items-center justify-center bg-muted/40">
         <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-500">Loading PDF...</p>
+          <Loader2 className="mx-auto mb-4 h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
+          <p className="text-sm text-muted-foreground">Loading PDF…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-full flex flex-col bg-white">
-      {/* PDF Controls Header - Fixed */}
-      <div className="h-14 w-full border-b border-zinc-200 flex items-center justify-between px-4 flex-shrink-0 bg-white">
+    <div className="flex h-full flex-col bg-background">
+      <div className="flex h-14 w-full shrink-0 items-center justify-between px-3 hairline-b sm:px-4">
         <div className="flex items-center gap-1.5">
           <Button
             disabled={currPage <= 1}
@@ -132,8 +131,8 @@ function PdfRenderer({ file }: PdfRendererProps) {
             <Input
               {...register("page")}
               className={cn(
-                "w-12 h-8",
-                errors.page && "focus-visible:ring-red-500"
+                "h-9 w-12 px-2 text-center tabular-nums",
+                errors.page && "focus-visible:ring-destructive"
               )}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -141,9 +140,9 @@ function PdfRenderer({ file }: PdfRendererProps) {
                 }
               }}
             />
-            <p className="text-zinc-700 text-sm space-x-1">
+            <p className="space-x-1 text-sm tabular-nums text-muted-foreground">
               <span>/</span>
-              <span>{numPages ?? "x"}</span>
+              <span>{numPages ?? "–"}</span>
             </p>
           </div>
 
@@ -165,7 +164,7 @@ function PdfRenderer({ file }: PdfRendererProps) {
         <div className="space-x-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button className="gap-1.5" aria-label="zoom" variant="ghost">
+              <Button className="gap-1.5 tabular-nums" aria-label="Zoom" variant="ghost">
                 <Search className="h-4 w-4" />
                 {scale * 100}%
                 <ChevronDown className="h-3 w-3 opacity-50" />
@@ -209,7 +208,7 @@ function PdfRenderer({ file }: PdfRendererProps) {
       </div>
 
       {/* PDF Viewer Container - Fixed Height with Scrolling */}
-      <div className="flex-1 min-h-0 bg-gray-50">
+      <div className="pdf-scroller min-h-0 flex-1 bg-muted/40">
         <SimpleBar
           autoHide={false}
           className="h-full"
@@ -221,9 +220,9 @@ function PdfRenderer({ file }: PdfRendererProps) {
                 loading={
                   <div className="flex justify-center items-center min-h-[400px]">
                     <div className="text-center">
-                      <Loader2 className="h-8 w-8 animate-spin text-gray-400 mx-auto mb-2" />
-                      <p className="text-sm text-gray-500">
-                        Loading document...
+                      <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                      <p className="text-sm text-muted-foreground">
+                        Loading document…
                       </p>
                     </div>
                   </div>
@@ -246,13 +245,13 @@ function PdfRenderer({ file }: PdfRendererProps) {
                     scale={scale}
                     rotate={rotation}
                     key={"@" + renderedScale}
-                    className="shadow-lg border border-gray-200"
+                    className="shadow-raised"
                   />
                 ) : null}
 
                 <Page
                   className={cn(
-                    isLoading ? "hidden" : "shadow-lg border border-gray-200",
+                    isLoading ? "hidden" : "shadow-raised",
                     "block mx-auto"
                   )}
                   width={width ? Math.min(width - 48, 1000) : 600}
@@ -262,7 +261,7 @@ function PdfRenderer({ file }: PdfRendererProps) {
                   key={"@" + scale}
                   loading={
                     <div className="flex justify-center items-center min-h-[400px]">
-                      <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
                     </div>
                   }
                   onRenderSuccess={() => setRenderedScale(scale)}
