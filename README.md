@@ -23,8 +23,7 @@ Each signed-in user can only read or delete their own files, messages, and conve
 - npm
 - PostgreSQL with the `vector` extension
 - A Groq API key
-- An UploadThing token for PDF uploads
-- A Supabase project for the `fable-embed` Edge Function
+- A Supabase project for PDF storage and the `fable-embed` Edge Function
 
 ## Dedicated `fable` schema
 
@@ -67,6 +66,23 @@ supabase secrets set FABLE_EMBED_SECRET=your_fable_embed_secret
 supabase functions deploy fable-embed
 ```
 
+## PDF storage
+
+Uploaded PDFs live in a private Supabase Storage bucket named `fable-pdfs`. Objects are keyed as `<userId>/<fileId>.pdf`. The browser never receives the service role key.
+
+The upload flow is:
+
+1. The signed-in browser asks `/api/uploads` for a signed upload URL.
+2. The server checks the Lucia session, validates that the file is a PDF of 4MB or less, creates a pending file row, and returns a signed upload URL.
+3. The browser uploads the PDF directly to Supabase Storage. File bytes do not pass through a Netlify function.
+4. `/api/uploads/complete` checks the stored object size and PDF magic bytes, then starts processing.
+
+Viewing a PDF asks `/api/pdf-proxy` for a short-lived signed download URL. The `process-pdf` background function downloads the object from Storage with the service role key. Deleting a file removes both the database row and the Storage object.
+
+Create the bucket in the Supabase SQL editor with `supabase/storage.sql`. That script only inserts or updates the `fable-pdfs` bucket. It does not add Storage policies, so other buckets keep their current access rules. Server-side access uses `SUPABASE_SERVICE_ROLE_KEY`.
+
+Local Docker Postgres does not include Supabase Storage. PDF upload, viewing, and processing need a hosted Supabase project even when the database is local.
+
 ## Setup
 
 1. Clone the repository:
@@ -100,6 +116,8 @@ supabase functions deploy fable-embed
    npm run db:migrate
    ```
 
+6. In the Supabase SQL editor, run `supabase/storage.sql` to create the private `fable-pdfs` bucket.
+
 ## Running the application
 
 1. Start the development server:
@@ -126,7 +144,7 @@ See `.env.example` for the full list. Local development needs:
 - `DATABASE_URL` and `DIRECT_URL`
 - `HOST_NAME`
 - `GROQ_API_KEY`
-- `UPLOADTHING_TOKEN` for PDF uploads
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for PDF storage
 - `SUPABASE_URL` or `FABLE_EMBED_URL`, plus `FABLE_EMBED_SECRET`, for embeddings
 - Email settings used by sign-in and password reset
 
@@ -160,10 +178,11 @@ Paddle variables are optional. When they are absent, paid checkout stays disable
    supabase functions deploy fable-embed
    ```
 
-5. Connect the repository to Netlify. The included `netlify.toml` builds the Next.js app with the OpenNext runtime (`@netlify/plugin-nextjs`).
-6. Set the Netlify environment variables listed below, then deploy.
+5. Create the private PDF bucket by running `supabase/storage.sql` in the Supabase SQL editor.
+6. Connect the repository to Netlify. The included `netlify.toml` builds the Next.js app with the OpenNext runtime (`@netlify/plugin-nextjs`).
+7. Set the Netlify environment variables listed below, then deploy.
 
-PDF upload goes to UploadThing, so the 4MB file does not pass through a Netlify function. Text extraction and embedding requests run in the `process-pdf` background function, which can run for up to 15 minutes. The dashboard and document page poll until the file status is `complete` or `failed`.
+PDF upload goes directly from the browser to Supabase Storage, so the 4MB file does not pass through a Netlify function. Text extraction and embedding requests run in the `process-pdf` background function, which can run for up to 15 minutes. The dashboard and document page poll until the file status is `complete` or `failed`.
 
 ### Netlify environment variables
 
@@ -173,9 +192,9 @@ Required for a working deploy:
 - `DIRECT_URL` — direct or session URL, port `5432` (used by migrations, not by request handlers)
 - `GROQ_API_KEY`
 - `HOST_NAME` — the public site URL, for example `https://your-site.netlify.app`
-- `UPLOADTHING_TOKEN`
 - `PDF_PROCESS_SECRET`
 - `SUPABASE_URL` — `https://[PROJECT-REF].supabase.co`
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only service role key for the `fable-pdfs` bucket
 - `FABLE_EMBED_SECRET` — same value set on the Edge Function
 
 Needed for email sign-in and password reset:
@@ -203,6 +222,8 @@ Optional:
 - `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`
 
 A demo can boot with the database URL and Groq key. Uploads, embeddings, email sign-in, and paid checkout stay unavailable until their keys are added.
+
+Existing PDFs that were stored on UploadThing are not copied into `fable-pdfs`. Re-upload those files after this change.
 
 ## Questions
 

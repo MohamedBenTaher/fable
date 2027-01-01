@@ -7,14 +7,47 @@ import { Button } from "./ui/button";
 import { useDropzone } from "react-dropzone";
 import { File, Loader2, Upload, CheckCircle } from "lucide-react";
 import { Progress } from "./ui/progress";
-import { useUploadThing } from "@/lib/uploadthing";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { MAX_PDF_BYTES, PDF_MIME_TYPE } from "@/lib/pdf-upload";
 
 interface User {
   id: number;
   email: string;
+}
+
+function uploadPdfToSignedUrl(
+  signedUrl: string,
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", signedUrl);
+    request.setRequestHeader("Content-Type", PDF_MIME_TYPE);
+
+    request.upload.onprogress = (event) => {
+      if (!event.lengthComputable) {
+        return;
+      }
+      onProgress(Math.min(95, Math.round((event.loaded / event.total) * 95)));
+    };
+
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        resolve();
+        return;
+      }
+      reject(new Error("Upload failed"));
+    };
+
+    request.onerror = () => {
+      reject(new Error("Upload failed"));
+    };
+
+    request.send(file);
+  });
 }
 
 const UploadDropZone = ({ user }: { user: User }) => {
@@ -22,7 +55,6 @@ const UploadDropZone = ({ user }: { user: User }) => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadStatus, setUploadStatus] = useState<string>("");
   const [isComplete, setIsComplete] = useState(false);
-  const { startUpload } = useUploadThing("pdfUploader");
   const { toast } = useToast();
   const router = useRouter();
 
@@ -66,54 +98,72 @@ const UploadDropZone = ({ user }: { user: User }) => {
     [toast, router]
   );
 
-  const startSimulatedProgress = useCallback(() => {
-    setUploadProgress(0);
-
-    const interval = setInterval(() => {
-      setUploadProgress((prevProgress) => {
-        if (prevProgress >= 95) {
-          clearInterval(interval);
-          return prevProgress;
-        }
-        return prevProgress + 5;
-      });
-    }, 500);
-
-    return interval;
-  }, []);
-
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
       if (acceptedFiles.length === 0) return;
 
+      const selectedFile = acceptedFiles[0];
+      if (!selectedFile) return;
+
       setUploading(true);
       setUploadStatus("Uploading...");
-      const progressInterval = startSimulatedProgress();
+      setUploadProgress(0);
+      setIsComplete(false);
 
       try {
-        const res = await startUpload(acceptedFiles);
-        if (!res) {
-          throw new Error("Upload failed");
+        const startResponse = await fetch("/api/uploads", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fileName: selectedFile.name,
+            size: selectedFile.size,
+            mimeType: selectedFile.type || PDF_MIME_TYPE,
+          }),
+        });
+
+        const startPayload = (await startResponse.json()) as {
+          fileId?: number;
+          signedUrl?: string;
+          error?: string;
+        };
+
+        if (!startResponse.ok || !startPayload.fileId || !startPayload.signedUrl) {
+          throw new Error(startPayload.error || "Upload failed");
         }
 
-        const [fileResponse] = res;
-        const key = fileResponse?.key;
-        const fileId = fileResponse?.serverData.fileId;
+        await uploadPdfToSignedUrl(
+          startPayload.signedUrl,
+          selectedFile,
+          setUploadProgress
+        );
 
-        if (!key || !fileId) {
-          throw new Error("Invalid response from server");
+        const completeResponse = await fetch("/api/uploads/complete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ fileId: startPayload.fileId }),
+        });
+
+        const completePayload = (await completeResponse.json()) as {
+          fileId?: number;
+          error?: string;
+        };
+
+        if (!completeResponse.ok || !completePayload.fileId) {
+          throw new Error(completePayload.error || "Upload failed");
         }
 
-        clearInterval(progressInterval);
         setUploadProgress(100);
         setUploadStatus("Processing PDF...");
         setIsComplete(true);
 
         setTimeout(() => {
-          fetchUploadedFile(fileId, user.id);
+          fetchUploadedFile(completePayload.fileId!, user.id);
         }, 1000);
       } catch (error) {
-        clearInterval(progressInterval);
         setUploading(false);
         setUploadProgress(0);
         setUploadStatus("");
@@ -122,19 +172,21 @@ const UploadDropZone = ({ user }: { user: User }) => {
         toast({
           title: "Upload failed",
           description:
-            "There was an error uploading your file. Please try again.",
+            error instanceof Error
+              ? error.message
+              : "There was an error uploading your file. Please try again.",
           variant: "destructive",
         });
       }
     },
-    [startUpload, startSimulatedProgress, fetchUploadedFile, user.id, toast]
+    [fetchUploadedFile, user.id, toast]
   );
 
   const { getRootProps, getInputProps, acceptedFiles, isDragActive } =
     useDropzone({
       onDrop,
       accept: { "application/pdf": [".pdf"] },
-      maxSize: 4 * 1024 * 1024, // 4MB
+      maxSize: MAX_PDF_BYTES,
       multiple: false,
     });
 

@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { deleteFile, getFile } from "@/data-access/files";
 import { getCurrentUser } from "@/lib/session";
 import { parsePositiveInt } from "@/lib/file-ownership";
+import {
+  deletePdfObject,
+  isPdfStorageConfigured,
+} from "@/lib/pdf-storage";
 
 export async function DELETE(req: Request) {
   try {
@@ -18,6 +22,23 @@ export async function DELETE(req: Request) {
         { error: "File ID is required" },
         { status: 400 }
       );
+    }
+
+    const file = await getFile(fileId, user.id);
+    if (!file) {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
+
+    if (file.key && isPdfStorageConfigured()) {
+      try {
+        await deletePdfObject(file.key);
+      } catch (storageError) {
+        console.error("Failed to delete PDF from storage:", storageError);
+        return NextResponse.json(
+          { error: "Failed to delete file" },
+          { status: 500 }
+        );
+      }
     }
 
     const deleted = await deleteFile(fileId, user.id);

@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { files, UploadStatus } from "@/db/schema";
+import { pdfStorageUrl } from "@/lib/pdf-upload";
 import { UserId } from "@/use-cases/types";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -62,7 +63,7 @@ export async function updateFileKeyAndStatus(
     .update(files)
     .set({
       key,
-      url: `https://uploadthing-prod.s3.us-west-2.amazonaws.com/${key}`,
+      url: pdfStorageUrl(key),
       status,
     })
     .where(eq(files.id, fileId));
@@ -73,17 +74,16 @@ export async function createFile(
   userId: UserId,
   key: string,
   fileName: string,
-  size: number
+  size: number,
+  status: UploadStatus = UploadStatus.Pending
 ) {
   const [file] = await db
     .insert(files)
     .values({
       userId: userId,
       key: key || "",
-      url: key
-        ? `https://uploadthing-prod.s3.us-west-2.amazonaws.com/${key}`
-        : "",
-      status: "processing" as UploadStatus,
+      url: key ? pdfStorageUrl(key) : "",
+      status: status as UploadStatus,
       fileName: fileName,
       mimeType: "application/pdf",
       size: size,

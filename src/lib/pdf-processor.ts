@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { UTApi } from "uploadthing/server";
 import pdf from "pdf-parse";
 import { db } from "../db";
 import { files, UploadStatus } from "../db/schema";
 import { getEmbeddingsBatch } from "./embeddings";
 import { replaceFileChunks } from "./document-chunks";
+import { downloadPdfObject } from "./pdf-storage";
 
 export async function extractAndEmbedPDF(fileId: number, fileKey: string) {
   try {
@@ -23,36 +23,14 @@ export async function extractAndEmbedPDF(fileId: number, fileKey: string) {
       .set({ status: "processing" as UploadStatus })
       .where(eq(files.id, fileId));
 
-    const utapi = new UTApi();
-
     const timeoutPromise = new Promise((_, reject) => {
       setTimeout(() => reject(new Error("PDF processing timeout")), 120000);
     });
 
     const processingPromise = async () => {
-      let fileUrl: string | undefined;
-
-      try {
-        const signedUrlResponse = await utapi.getSignedURL(fileKey);
-        fileUrl = signedUrlResponse.url;
-      } catch (urlError) {
-        console.error("Error getting signed URL:", urlError);
-        fileUrl = `https://uploadthing-prod.s3.us-west-2.amazonaws.com/${fileKey}`;
-      }
-
-      if (!fileUrl) {
-        throw new Error("Could not get file URL");
-      }
-
-      const response = await fetch(fileUrl);
-      if (!response.ok) {
-        throw new Error(
-          `Failed to fetch PDF: ${response.status} ${response.statusText}`
-        );
-      }
-
-      const pdfBuffer = await response.arrayBuffer();
-      const text = await extractTextFromPDF(Buffer.from(pdfBuffer));
+      const objectKey = file.key || fileKey;
+      const pdfBuffer = await downloadPdfObject(objectKey);
+      const text = await extractTextFromPDF(pdfBuffer);
 
       if (!text || text.trim().length === 0) {
         return { success: false, error: "No text content found in PDF" };
