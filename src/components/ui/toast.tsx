@@ -77,10 +77,11 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-md text-foreground/60 transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring group-[.destructive]:text-destructive-foreground/80 group-[.destructive]:hover:text-destructive-foreground",
+      "absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-md text-foreground/60 transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring group-[.destructive]:text-destructive-foreground/80 group-[.destructive]:hover:text-destructive-foreground",
       className
     )}
     toast-close=""
+    aria-label="Dismiss notification"
     {...props}
   >
     <Cross2Icon className="h-4 w-4" />

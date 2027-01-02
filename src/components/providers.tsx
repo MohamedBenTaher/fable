@@ -2,6 +2,7 @@
 
 import React, { PropsWithChildren, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 function Providers({
   children,
@@ -10,7 +11,11 @@ function Providers({
 }>) {
   const [queryClient] = useState(() => new QueryClient());
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider delayDuration={500} skipDelayDuration={300}>
+        {children}
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 

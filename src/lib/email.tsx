@@ -1,7 +1,8 @@
 import { Resend } from "resend";
+import * as React from "react";
+import { ReactNode } from "react";
 
 import { env } from "@/env";
-import { ReactNode } from "react";
 
 const resend = new Resend(env.EMAIL_SERVER_PASSWORD ?? "missing-email-key");
 
@@ -22,6 +23,6 @@ export async function sendEmail(
   });
 
   if (error) {
-    throw error;
+    throw new Error(error.message);
   }
 }

@@ -74,11 +74,21 @@ export async function registerUserUseCase(email: string, password: string) {
 
   const token = await createVerifyEmailToken(user.id);
 
-  await sendEmail(
-    email,
-    `Verify your email for ${applicationName}`,
-    <VerifyEmail token={token} />
-  );
+  try {
+    await sendEmail(
+      email,
+      `Verify your email for ${applicationName}`,
+      <VerifyEmail token={token} />
+    );
+  } catch (error) {
+    if (process.env.NODE_ENV !== "development") {
+      throw error;
+    }
+    console.error(
+      "Verification email failed in development; account was still created.",
+      error
+    );
+  }
 
   return { id: user.id };
 }

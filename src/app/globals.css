@@ -38,6 +38,7 @@
       0 8px 24px -8px rgb(0 0 0 / 0.12);
     --z-dropdown: 100;
     --z-modal: 200;
+    --z-tooltip: 300;
     --z-toast: 400;
     --font-weight-normal: 400;
     --font-weight-medium: 500;
@@ -83,6 +84,22 @@
 
   html {
     scroll-padding-top: 4.5rem;
+  }
+
+  html:has([data-document-workspace]),
+  body:has([data-document-workspace]) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body:has([data-document-workspace]) .app-frame,
+  body:has([data-document-workspace]) #content {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body:has([data-document-workspace]) .app-frame {
+    height: 100dvh;
   }
 
   body {
@@ -192,21 +209,7 @@ img,
   border-radius: 0.25rem;
 }
 
-.simplebar-content-wrapper {
-  height: 100% !important;
-  max-height: 100% !important;
-  overflow: hidden !important;
-}
-
-.simplebar-content {
-  min-height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-
 @supports (scrollbar-color: auto) {
-  .simplebar-content-wrapper,
   .pdf-scroller {
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;

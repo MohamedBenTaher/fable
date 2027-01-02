@@ -3,18 +3,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { File } from "@/db/schema";
 import { useToast } from "@/hooks/use-toast";
-
-interface PdfRendererProps {
-  file: File;
-}
-
 import { Document, Page, pdfjs } from "react-pdf";
-
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import {
   ChevronDown,
-  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   RotateCw,
   Search,
@@ -32,11 +27,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import SimpleBar from "simplebar-react";
+import { ScrollArea } from "./ui/scroll-area";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "./ui/tooltip";
 import PdfFullscreen from "./pdf-full-screen";
 
-// Ensure the PDF.js worker is loaded
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+
+interface PdfRendererProps {
+  file: File;
+}
 
 function PdfRenderer({ file }: PdfRendererProps) {
   const { toast } = useToast();
@@ -115,53 +118,68 @@ function PdfRenderer({ file }: PdfRendererProps) {
     <div className="flex h-full flex-col bg-background">
       <div className="flex h-14 w-full shrink-0 items-center justify-between px-3 hairline-b sm:px-4">
         <div className="flex items-center gap-1.5">
-          <Button
-            disabled={currPage <= 1}
-            onClick={() => {
-              setCurrPage((prev) => (prev - 1 > 1 ? prev - 1 : 1));
-              setValue("page", String(currPage - 1));
-            }}
-            variant="ghost"
-            aria-label="previous page"
-          >
-            <ChevronDown className="h-4 w-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                disabled={currPage <= 1}
+                onClick={() => {
+                  setCurrPage((prev) => {
+                    const nextPage = Math.max(1, prev - 1);
+                    setValue("page", String(nextPage));
+                    return nextPage;
+                  });
+                }}
+                variant="ghost"
+                size="icon"
+                aria-label="previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Previous page</TooltipContent>
+          </Tooltip>
 
-          <div className="flex items-center gap-1.5">
+          <form
+            className="flex items-center gap-1.5"
+            onSubmit={handleSubmit(handlePageSubmit)}
+          >
             <Input
               {...register("page")}
+              aria-label="Page number"
               className={cn(
-                "h-9 w-12 px-2 text-center tabular-nums",
+                "h-11 w-12 px-2 text-center tabular-nums",
                 errors.page && "focus-visible:ring-destructive"
               )}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  handleSubmit(handlePageSubmit)();
-                }
-              }}
             />
             <p className="space-x-1 text-sm tabular-nums text-muted-foreground">
               <span>/</span>
               <span>{numPages ?? "–"}</span>
             </p>
-          </div>
+          </form>
 
-          <Button
-            disabled={numPages === undefined || currPage === numPages}
-            onClick={() => {
-              setCurrPage((prev) =>
-                prev + 1 > numPages! ? numPages! : prev + 1
-              );
-              setValue("page", String(currPage + 1));
-            }}
-            variant="ghost"
-            aria-label="next page"
-          >
-            <ChevronUp className="h-4 w-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                disabled={numPages === undefined || currPage === numPages}
+                onClick={() => {
+                  setCurrPage((prev) => {
+                    const nextPage = Math.min(numPages ?? prev, prev + 1);
+                    setValue("page", String(nextPage));
+                    return nextPage;
+                  });
+                }}
+                variant="ghost"
+                size="icon"
+                aria-label="next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Next page</TooltipContent>
+          </Tooltip>
         </div>
 
-        <div className="space-x-2">
+        <div className="flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button className="gap-1.5 tabular-nums" aria-label="Zoom" variant="ghost">
@@ -171,106 +189,89 @@ function PdfRenderer({ file }: PdfRendererProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onSelect={() => setScale(0.5)}>
-                50%
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setScale(0.75)}>
-                75%
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setScale(1)}>
-                100%
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setScale(1.25)}>
-                125%
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setScale(1.5)}>
-                150%
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setScale(2)}>
-                200%
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setScale(2.5)}>
-                250%
-              </DropdownMenuItem>
+              {[0.5, 0.75, 1, 1.25, 1.5, 2, 2.5].map((value) => (
+                <DropdownMenuItem key={value} onSelect={() => setScale(value)}>
+                  {value * 100}%
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button
-            onClick={() => setRotation((prev) => prev + 90)}
-            variant="ghost"
-            aria-label="rotate 90 degrees"
-          >
-            <RotateCw className="h-4 w-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={() => setRotation((prev) => prev + 90)}
+                variant="ghost"
+                size="icon"
+                aria-label="rotate 90 degrees"
+              >
+                <RotateCw className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Rotate</TooltipContent>
+          </Tooltip>
 
           <PdfFullscreen fileUrl={pdfUrl} />
         </div>
       </div>
 
-      {/* PDF Viewer Container - Fixed Height with Scrolling */}
-      <div className="pdf-scroller min-h-0 flex-1 bg-muted/40">
-        <SimpleBar
-          autoHide={false}
-          className="h-full"
-          style={{ maxHeight: "100%" }}
-        >
-          <div className="p-6 min-h-full flex justify-center">
-            <div ref={ref} className="w-full flex justify-center">
-              <Document
-                loading={
-                  <div className="flex justify-center items-center min-h-[400px]">
-                    <div className="text-center">
-                      <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
-                      <p className="text-sm text-muted-foreground">
-                        Loading document…
-                      </p>
-                    </div>
+      <ScrollArea className="pdf-scroller min-h-0 flex-1 bg-muted/40">
+        <div className="flex min-h-full justify-center p-6">
+          <div ref={ref} className="flex w-full justify-center">
+            <Document
+              loading={
+                <div className="flex min-h-[400px] items-center justify-center">
+                  <div className="text-center">
+                    <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                    <p className="text-sm text-muted-foreground">
+                      Loading document…
+                    </p>
                   </div>
-                }
-                onLoadError={() => {
-                  toast({
-                    title: "Error loading PDF",
-                    description: "Please try again later",
-                    variant: "destructive",
-                  });
-                }}
-                onLoadSuccess={({ numPages }) => setNumPages(numPages)}
-                file={pdfUrl}
-                className="max-h-full"
-              >
-                {isLoading && renderedScale ? (
-                  <Page
-                    width={width ? Math.min(width - 48, 1000) : 600}
-                    pageNumber={currPage}
-                    scale={scale}
-                    rotate={rotation}
-                    key={"@" + renderedScale}
-                    className="shadow-raised"
-                  />
-                ) : null}
-
+                </div>
+              }
+              onLoadError={() => {
+                toast({
+                  title: "Error loading PDF",
+                  description: "Please try again later",
+                  variant: "destructive",
+                });
+              }}
+              onLoadSuccess={({ numPages }) => setNumPages(numPages)}
+              file={pdfUrl}
+              className="max-h-full"
+            >
+              {isLoading && renderedScale ? (
                 <Page
-                  className={cn(
-                    isLoading ? "hidden" : "shadow-raised",
-                    "block mx-auto"
-                  )}
                   width={width ? Math.min(width - 48, 1000) : 600}
                   pageNumber={currPage}
                   scale={scale}
                   rotate={rotation}
-                  key={"@" + scale}
-                  loading={
-                    <div className="flex justify-center items-center min-h-[400px]">
-                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
-                    </div>
-                  }
-                  onRenderSuccess={() => setRenderedScale(scale)}
+                  key={"@" + renderedScale}
+                  className="shadow-raised"
                 />
-              </Document>
-            </div>
+              ) : null}
+
+              <Page
+                className={cn(
+                  isLoading ? "hidden" : "shadow-raised",
+                  "mx-auto block"
+                )}
+                width={width ? Math.min(width - 48, 1000) : 600}
+                pageNumber={currPage}
+                scale={scale}
+                rotate={rotation}
+                key={"@" + scale}
+                loading={
+                  <div className="flex min-h-[400px] items-center justify-center">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                  </div>
+                }
+                onRenderSuccess={() => setRenderedScale(scale)}
+              />
+            </Document>
           </div>
-        </SimpleBar>
-      </div>
+        </div>
+      </ScrollArea>
     </div>
   );
 }

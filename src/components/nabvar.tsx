@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import MaxWidthWrapper from "./max-width-wrapper";
 import Link from "next/link";
 import { buttonVariants } from "./ui/button";
-import { LogOut, User, Info, Menu, X } from "lucide-react";
-import { getCurrentUserAction } from "@/lib/session-actions";
+import { LogOut, User, Info, Menu } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,60 +15,38 @@ import {
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./ui/sheet";
 import ProfileCompletionBanner from "./profile-completion-banner";
 import { ThemeToggle } from "./theme-toggle";
 import { FableWordmark } from "./logo";
 import { cn } from "@/lib/utils";
 
-interface User {
+interface NavbarUser {
   id: number;
   email: string;
 }
 
-function Navbar() {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
+interface NavbarProps {
+  user: NavbarUser | null;
+  profileIncomplete: boolean;
+}
 
-  useEffect(() => {
-    getCurrentUserAction()
-      .then(
-        (
-          userData:
-            | {
-                id: number;
-                role: string | null;
-                email: string;
-                emailVerified: Date | null;
-                userType: "free" | "premium";
-              }
-            | null
-            | undefined
-        ) => {
-          if (
-            userData &&
-            typeof userData.id === "number" &&
-            typeof userData.email === "string"
-          ) {
-            setUser({ id: userData.id, email: userData.email });
-          } else {
-            setUser(null);
-          }
-        }
-      )
-      .catch((error) => {
-        console.error("Failed to fetch user:", error);
-        setUser(null);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, []);
+function Navbar({ user, profileIncomplete }: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const isDocumentView =
+    pathname.startsWith("/dashboard/") && pathname !== "/dashboard";
 
   const handleLogout = async () => {
     try {
       await fetch("/api/logout", { method: "POST" });
-      setUser(null);
       window.location.href = "/";
     } catch (error) {
       console.error("Logout failed:", error);
@@ -82,9 +60,13 @@ function Navbar() {
   const navLinkClass =
     "text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground";
 
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <>
-      {user && <ProfileCompletionBanner />}
+      {user && !isDocumentView && (
+        <ProfileCompletionBanner incomplete={profileIncomplete} />
+      )}
 
       <header className="sticky inset-x-0 top-0 z-dropdown w-full bg-background/95 hairline-b backdrop-blur-sm">
         <MaxWidthWrapper>
@@ -94,12 +76,7 @@ function Navbar() {
             </Link>
 
             <div className="hidden items-center gap-1 sm:flex">
-              {isLoading ? (
-                <div className="flex items-center gap-3" aria-hidden="true">
-                  <div className="h-8 w-16 rounded-md bg-muted" />
-                  <div className="h-8 w-8 rounded-full bg-muted" />
-                </div>
-              ) : user ? (
+              {user ? (
                 <>
                   <Link className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-muted-foreground")} href="/dashboard">
                     Dashboard
@@ -113,7 +90,7 @@ function Navbar() {
                   <ThemeToggle />
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-10 w-10 rounded-full p-0" aria-label="Account menu">
+                      <Button variant="ghost" className="h-11 w-11 rounded-full p-0" aria-label="Account menu">
                         <Avatar className="h-8 w-8">
                           <AvatarImage src="" alt="" />
                           <AvatarFallback className="bg-primary text-xs text-primary-foreground">
@@ -183,68 +160,73 @@ function Navbar() {
 
             <div className="flex items-center gap-1 sm:hidden">
               <ThemeToggle />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-expanded={menuOpen}
-                aria-controls="mobile-nav"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                onClick={() => setMenuOpen((open) => !open)}
-              >
-                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </Button>
+              <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Open menu"
+                  >
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[min(100%,20rem)]">
+                  <SheetHeader>
+                    <SheetTitle>Menu</SheetTitle>
+                    <SheetDescription>
+                      Navigate Fable and manage your account.
+                    </SheetDescription>
+                  </SheetHeader>
+                  <nav className="mt-6 flex flex-col gap-1">
+                    {user ? (
+                      <>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/dashboard" onClick={closeMenu}>
+                          Dashboard
+                        </Link>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/help-center" onClick={closeMenu}>
+                          Help
+                        </Link>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/about" onClick={closeMenu}>
+                          About
+                        </Link>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/profile" onClick={closeMenu}>
+                          Profile
+                        </Link>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="justify-start px-3 text-destructive hover:text-destructive"
+                          onClick={handleLogout}
+                        >
+                          Log out
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/about" onClick={closeMenu}>
+                          About
+                        </Link>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/pricing" onClick={closeMenu}>
+                          Pricing
+                        </Link>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/help-center" onClick={closeMenu}>
+                          Help
+                        </Link>
+                        <Link className="rounded-md px-3 py-3 text-sm hover:bg-accent" href="/sign-in" onClick={closeMenu}>
+                          Sign in
+                        </Link>
+                        <Button asChild className="mt-2">
+                          <Link href="/sign-up" onClick={closeMenu}>
+                            Create account
+                          </Link>
+                        </Button>
+                      </>
+                    )}
+                  </nav>
+                </SheetContent>
+              </Sheet>
             </div>
           </div>
-
-          {menuOpen ? (
-            <nav id="mobile-nav" className="flex flex-col gap-1 pb-4 sm:hidden">
-              {user ? (
-                <>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/dashboard" onClick={() => setMenuOpen(false)}>
-                    Dashboard
-                  </Link>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/help-center" onClick={() => setMenuOpen(false)}>
-                    Help
-                  </Link>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/about" onClick={() => setMenuOpen(false)}>
-                    About
-                  </Link>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/profile" onClick={() => setMenuOpen(false)}>
-                    Profile
-                  </Link>
-                  <button
-                    type="button"
-                    className="rounded-md px-3 py-3 text-left text-sm text-destructive"
-                    onClick={handleLogout}
-                  >
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/about" onClick={() => setMenuOpen(false)}>
-                    About
-                  </Link>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/pricing" onClick={() => setMenuOpen(false)}>
-                    Pricing
-                  </Link>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/help-center" onClick={() => setMenuOpen(false)}>
-                    Help
-                  </Link>
-                  <Link className="rounded-md px-3 py-3 text-sm" href="/sign-in" onClick={() => setMenuOpen(false)}>
-                    Sign in
-                  </Link>
-                  <Link
-                    className={cn(buttonVariants(), "mt-2")}
-                    href="/sign-up"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Create account
-                  </Link>
-                </>
-              )}
-            </nav>
-          ) : null}
         </MaxWidthWrapper>
       </header>
     </>

@@ -3,6 +3,24 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { File } from "@/db/schema";
+import { MoreHorizontal } from "lucide-react";
+import { FormattedDate } from "@/components/formatted-date";
+import Link from "next/link";
+import { Button } from "../ui/button";
+import { Badge } from "../ui/badge";
+import { Card } from "../ui/card";
+import DeleteButton from "./delete-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "../ui/tooltip";
 
 type FileStatus = "pending" | "processing" | "complete" | "failed";
 
@@ -17,18 +35,6 @@ function asFileStatus(status: File["status"]): FileStatus {
       return "pending";
   }
 }
-import { format } from "date-fns";
-import { MoreHorizontal } from "lucide-react";
-import Link from "next/link";
-import { Button } from "../ui/button";
-import DeleteButton from "./delete-button";
-import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
 
 interface FileListProps {
   initialFiles: File[];
@@ -51,15 +57,15 @@ function statusCopy(status: FileStatus) {
   }
 }
 
-function statusClass(status: FileStatus) {
+function statusVariant(status: FileStatus) {
   switch (status) {
     case "complete":
-      return "text-foreground";
+      return "secondary" as const;
     case "processing":
     case "pending":
-      return "text-muted-foreground";
+      return "outline" as const;
     case "failed":
-      return "text-destructive";
+      return "destructive" as const;
     default: {
       const exhaustive: never = status;
       return exhaustive;
@@ -96,71 +102,80 @@ const FileList: React.FC<FileListProps> = ({ initialFiles }) => {
 
   if (files.length === 0) {
     return (
-      <div className="rounded-lg bg-card px-6 py-12 shadow-raised">
+      <Card className="px-6 py-12">
         <h2 className="text-xl font-semibold tracking-tight">No documents yet</h2>
         <p className="mt-2 max-w-md text-muted-foreground">
           Upload a PDF to start chatting with that file.
         </p>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-lg bg-card shadow-raised">
-      {files.map((file) => (
-        <li key={file.id} className="flex items-center gap-3 px-4 py-4 sm:px-5">
-          <Link
-            href={`/dashboard/${file.id}`}
-            className="min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <p className="truncate font-medium" title={file.fileName}>
-              {file.fileName}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              <span className={cn("font-medium", statusClass(asFileStatus(file.status)))}>
-                {statusCopy(asFileStatus(file.status))}
-              </span>
-              <span className="mx-2 text-border">·</span>
-              <time dateTime={new Date(file.uploadedAt).toISOString()}>
-                {format(new Date(file.uploadedAt), "MMM d, yyyy")}
-              </time>
-            </p>
-          </Link>
-
-          <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
-            <Link href={`/dashboard/${file.id}`}>Open</Link>
-          </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={`Actions for ${file.fileName}`}
+    <Card className="overflow-hidden">
+      <ul className="divide-y divide-border">
+        {files.map((file) => {
+          const status = asFileStatus(file.status);
+          return (
+            <li key={file.id} className="flex items-center gap-3 px-4 py-4 sm:px-5">
+              <Link
+                href={`/dashboard/${file.id}`}
+                className="min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <MoreHorizontal className="h-4 w-4" />
+                <p className="truncate font-medium" title={file.fileName}>
+                  {file.fileName}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <Badge variant={statusVariant(status)}>{statusCopy(status)}</Badge>
+                  <FormattedDate
+                    value={file.uploadedAt}
+                    className="tabular-nums"
+                  />
+                </div>
+              </Link>
+
+              <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
+                <Link href={`/dashboard/${file.id}`}>Open</Link>
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link href={`/dashboard/${file.id}`} className="w-full">
-                  View document
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onSelect={(event) => event.preventDefault()}
-              >
-                <DeleteButton
-                  fileId={file.id}
-                  onDeleteSuccess={() => handleDeleteSuccess(file.id)}
-                />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </li>
-      ))}
-    </ul>
+
+              <DropdownMenu>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Actions for ${file.fileName}`}
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>Document actions</TooltipContent>
+                </Tooltip>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild>
+                    <Link href={`/dashboard/${file.id}`} className="w-full">
+                      View document
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="p-0 focus:bg-transparent"
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    <DeleteButton
+                      fileId={file.id}
+                      fileName={file.fileName}
+                      onDeleteSuccess={() => handleDeleteSuccess(file.id)}
+                    />
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 };
 

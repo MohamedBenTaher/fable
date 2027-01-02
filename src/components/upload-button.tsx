@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
-import { DialogTrigger } from "@radix-ui/react-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import { Button } from "./ui/button";
 import { useDropzone } from "react-dropzone";
 import { File, Loader2, Upload, CheckCircle } from "lucide-react";
@@ -106,7 +112,7 @@ const UploadDropZone = ({ user }: { user: User }) => {
       if (!selectedFile) return;
 
       setUploading(true);
-      setUploadStatus("Uploading...");
+      setUploadStatus("Uploading…");
       setUploadProgress(0);
       setIsComplete(false);
 
@@ -157,7 +163,7 @@ const UploadDropZone = ({ user }: { user: User }) => {
         }
 
         setUploadProgress(100);
-        setUploadStatus("Processing PDF...");
+        setUploadStatus("Processing PDF…");
         setIsComplete(true);
 
         setTimeout(() => {
@@ -193,7 +199,10 @@ const UploadDropZone = ({ user }: { user: User }) => {
   return (
     <div className="pt-2">
       <div
-        {...getRootProps()}
+        {...getRootProps({
+          role: "button",
+          "aria-label": "Upload a PDF, or drop a file here",
+        })}
         className={cn(
           "cursor-pointer rounded-lg border border-dashed border-input bg-muted/40 px-6 py-10 text-center transition-[border-color,background-color] duration-150 ease-out",
           isDragActive
@@ -202,7 +211,7 @@ const UploadDropZone = ({ user }: { user: User }) => {
           uploading && "pointer-events-none"
         )}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps({ "aria-label": "Choose a PDF file" })} />
 
         <div className="flex flex-col items-center gap-4">
           {!uploading ? (
@@ -276,6 +285,9 @@ function UploadButton({ user }: { user: User }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Upload a document</DialogTitle>
+          <DialogDescription>
+            Choose one PDF up to 4MB. Chat unlocks after processing finishes.
+          </DialogDescription>
         </DialogHeader>
         <UploadDropZone user={user} />
       </DialogContent>

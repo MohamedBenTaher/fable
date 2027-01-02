@@ -72,16 +72,17 @@ const config: Config = {
       zIndex: {
         dropdown: "100",
         modal: "200",
+        tooltip: "300",
         toast: "400",
       },
       keyframes: {
         "accordion-down": {
-          from: { height: "0px" },
+          from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
           from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0px" },
+          to: { height: "0" },
         },
       },
       animation: {

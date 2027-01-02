@@ -1,494 +1,80 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { Check, Star, Crown, ArrowRight } from "lucide-react";
+import MaxWidthWrapper from "@/components/max-width-wrapper";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/components/ui/use-toast";
-import { getCurrentUserAction } from "@/lib/session-actions";
-import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
-import { env } from "@/env";
+import { Check } from "lucide-react";
+import Link from "next/link";
+import { getCurrentUser } from "@/lib/session";
 
-const pricingTiers = [
-  {
-    name: "Free",
-    price: 0,
-    priceId: null,
-    description: "Perfect for getting started",
-    features: [
-      "5 PDF uploads per month",
-      "Basic AI responses",
-      "Standard support",
-      "1 conversation per document",
-      "Basic export options",
-    ],
-    limitations: [
-      "Limited to 5 pages per PDF",
-      "Basic AI model",
-      "No priority support",
-    ],
-    popular: false,
-    buttonText: "Get Started",
-  },
-  {
-    name: "Pro",
-    price: 19,
-    priceId: env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID ?? null,
-    description: "Best for professionals and teams",
-    features: [
-      "Unlimited PDF uploads",
-      "Advanced AI responses",
-      "Priority support",
-      "Unlimited conversations",
-      "Advanced export options",
-      "Document collaboration",
-      "Custom AI prompts",
-      "Analytics dashboard",
-    ],
-    popular: true,
-    buttonText: "Upgrade to Pro",
-  },
-  {
-    name: "Enterprise",
-    price: 49,
-    priceId: env.NEXT_PUBLIC_PADDLE_ENTERPRISE_PRICE_ID ?? null,
-    description: "For large teams and organizations",
-    features: [
-      "Everything in Pro",
-      "Advanced analytics",
-      "Team management",
-      "SSO integration",
-      "Custom integrations",
-      "Dedicated support",
-      "SLA guarantee",
-      "Custom AI training",
-    ],
-    popular: false,
-    buttonText: "Contact Sales",
-  },
+const freeFeatures = [
+  "Upload one PDF at a time, up to 4MB",
+  "Ask questions about that file",
+  "Keep conversations on your account",
 ];
 
-interface PaddleEvent {
-  name: string;
-  data?: Record<string, unknown>;
-}
-
-// Remove this block if a similar Window interface augmentation exists elsewhere in your codebase (e.g., in paddle-provider.tsx).
-// Only one augmentation of Window with Paddle: PaddleSDK should exist in your project.
-
-export default function PricingPage() {
-  const [isLoading, setIsLoading] = useState<string | null>(null);
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">(
-    "monthly"
-  );
-  const [paddleLoaded, setPaddleLoaded] = useState(false);
-  const { toast } = useToast();
-  const router = useRouter();
-
-  const paddleToken =
-    env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || env.NEXT_PUBLIC_PADDLE_VENDOR_ID;
-
-  // Load Paddle script
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (!paddleToken) {
-        setPaddleLoaded(false);
-        return;
-      }
-
-      // Check if Paddle is already loaded
-      if (window.Paddle) {
-        setPaddleLoaded(true);
-        return;
-      }
-
-      const loadPaddle = async () => {
-        try {
-          // Load Paddle script
-          const script = document.createElement("script");
-          script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
-          script.async = true;
-          script.defer = true;
-
-          const scriptLoadPromise = new Promise((resolve, reject) => {
-            script.onload = () => resolve(true);
-            script.onerror = () => reject(new Error("Failed to load Paddle"));
-          });
-
-          document.head.appendChild(script);
-          await scriptLoadPromise;
-
-          if (window.Paddle) {
-            try {
-              // Set environment first
-              await window.Paddle.Environment.set(
-                env.NEXT_PUBLIC_PADDLE_ENVIRONMENT
-              );
-
-              // Initialize Paddle
-              await window.Paddle.Initialize({
-                token: paddleToken,
-                eventCallback: (data: PaddleEvent) => {
-                  console.log("Paddle event:", data);
-                  if (data.name === "checkout.completed") {
-                    toast({
-                      title: "Success!",
-                      description: "Your subscription has been activated.",
-                    });
-                    router.push("/dashboard");
-                  }
-                },
-              });
-
-              setPaddleLoaded(true);
-              console.log("Paddle initialized successfully");
-            } catch (error) {
-              console.error("Failed to initialize Paddle:", error);
-              setPaddleLoaded(false);
-            }
-          }
-        } catch (error) {
-          console.error("Failed to load Paddle:", error);
-          setPaddleLoaded(false);
-        }
-      };
-
-      loadPaddle();
-
-      return () => {
-        // Cleanup
-        const existingScripts = document.querySelectorAll(
-          'script[src*="paddle"]'
-        );
-        existingScripts.forEach((script) => {
-          if (script.parentNode) {
-            script.parentNode.removeChild(script);
-          }
-        });
-      };
-    }
-  }, [paddleToken, router, toast]);
-
-  const handleSubscribe = async (priceId: string | null, tierName: string) => {
-    if (!priceId) {
-      if (tierName === "Free") {
-        router.push("/sign-up");
-        return;
-      }
-
-      toast({
-        title: "Paid plans unavailable",
-        description:
-          "Checkout is disabled because Paddle is not configured for this demo.",
-      });
-      return;
-    }
-
-    if (tierName === "Enterprise") {
-      window.location.href = "https://github.com/MohamedBenTaher/fable/issues";
-      return;
-    }
-
-    setIsLoading(priceId);
-
-    try {
-      const user = await getCurrentUserAction();
-
-      if (!user) {
-        toast({
-          title: "Please sign in",
-          description: "You need to be signed in to subscribe to a plan.",
-        });
-        router.push("/sign-in");
-        return;
-      }
-
-      // Check if Paddle is loaded
-      if (!paddleLoaded || !window.Paddle) {
-        toast({
-          title: "Payment system unavailable",
-          description:
-            "The payment system is currently unavailable. Please try again later or contact support.",
-          variant: "destructive",
-        });
-        setIsLoading(null);
-        return;
-      }
-
-      try {
-        // Open Paddle checkout using v2 API with correct structure
-        await window.Paddle.Checkout.open({
-          items: [
-            {
-              priceId: priceId,
-              quantity: 1,
-            },
-          ],
-          customer: {
-            email: user.email,
-          },
-          customData: {
-            userId: user.id.toString(),
-          },
-          settings: {
-            displayMode: "overlay",
-            theme: "light",
-            locale: "en",
-          },
-        });
-      } catch (checkoutError) {
-        console.error("Checkout error:", checkoutError);
-        toast({
-          title: "Checkout Error",
-          description: "Failed to open checkout. Please try again.",
-          variant: "destructive",
-        });
-      }
-
-      setIsLoading(null);
-    } catch (error) {
-      console.error("Subscription error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to start subscription process. Please try again.",
-        variant: "destructive",
-      });
-      setIsLoading(null);
-    }
-  };
-
-  const getDiscountedPrice = (price: number) => {
-    return billingCycle === "yearly" ? Math.round(price * 0.8) : price;
-  };
+export default async function PricingPage() {
+  const user = await getCurrentUser();
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-16">
-          <Badge className="mb-4 bg-secondary text-secondary-foreground">
-            <Star className="w-3 h-3 mr-1" />
-            Simple, transparent pricing
-          </Badge>
-
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
-            Choose Your Plan
-          </h1>
-
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            Start free and scale as you grow. All plans include our core
-            features with advanced capabilities in higher tiers.
-          </p>
-
-          {/* Billing Toggle */}
-          <div className="flex items-center justify-center space-x-4">
-            <span
-              className={cn(
-                "text-sm",
-                billingCycle === "monthly"
-                  ? "text-foreground font-medium"
-                  : "text-muted-foreground"
-              )}
-            >
-              Monthly
-            </span>
-            <button
-              onClick={() =>
-                setBillingCycle(
-                  billingCycle === "monthly" ? "yearly" : "monthly"
-                )
-              }
-              className={cn(
-                "relative inline-flex h-6 w-11 items-center rounded-full transition-colors",
-                billingCycle === "yearly"
-                  ? "bg-primary"
-                  : "bg-muted"
-              )}
-            >
-              <span
-                className={cn(
-                  "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
-                  billingCycle === "yearly" ? "translate-x-6" : "translate-x-1"
-                )}
-              />
-            </button>
-            <span
-              className={cn(
-                "text-sm",
-                billingCycle === "yearly"
-                  ? "text-foreground font-medium"
-                  : "text-muted-foreground"
-              )}
-            >
-              Yearly
-            </span>
-            {billingCycle === "yearly" && (
-              <Badge className="ml-2 bg-secondary text-secondary-foreground">
-                Save 20%
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
-          {pricingTiers.map((tier) => (
-            <Card
-              key={tier.name}
-              className={cn(
-                "relative overflow-hidden transition-shadow duration-150 hover:shadow-raised-hover border-border bg-card",
-                tier.popular
-                  ? "ring-2 ring-foreground"
-                  : "hover:shadow-lg"
-              )}
-            >
-              {tier.popular && (
-                <div className="absolute top-0 right-0 left-0 h-1 bg-primary" />
-              )}
-
-              <CardHeader className="text-center pb-4">
-                {tier.popular && (
-                  <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground">
-                    <Crown className="w-3 h-3 mr-1" />
-                    Most Popular
-                  </Badge>
-                )}
-
-                <CardTitle className="text-2xl font-bold text-foreground mb-2">
-                  {tier.name}
-                </CardTitle>
-
-                <div className="mb-4">
-                  <div className="flex items-center justify-center">
-                    <span className="text-4xl font-bold text-foreground">
-                      ${tier.price === 0 ? 0 : getDiscountedPrice(tier.price)}
-                    </span>
-                    {tier.price > 0 && (
-                      <span className="text-muted-foreground ml-2">
-                        /{billingCycle === "monthly" ? "month" : "year"}
-                      </span>
-                    )}
-                  </div>
-                  {billingCycle === "yearly" && tier.price > 0 && (
-                    <div className="text-sm text-muted-foreground mt-1">
-                      <span className="line-through">${tier.price}</span>
-                      <span className="text-foreground ml-1">
-                        Save 20%
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <p className="text-muted-foreground">
-                  {tier.description}
-                </p>
-              </CardHeader>
-
-              <CardContent className="space-y-6">
-                {/* Features */}
-                <div className="space-y-3">
-                  {tier.features.map((feature) => (
-                    <div key={feature} className="flex items-center space-x-3">
-                      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary">
-                        <Check className="h-3 w-3 text-primary-foreground" />
-                      </div>
-                      <span className="text-foreground text-sm">
-                        {feature}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA Button */}
-                <Button
-                  onClick={() =>
-                    handleSubscribe(tier.priceId ?? null, tier.name)
-                  }
-                  disabled={isLoading === tier.priceId}
-                  className={cn(
-                    "w-full py-3 rounded-lg font-semibold",
-                    tier.popular
-                      ? "bg-primary text-primary-foreground"
-                      : tier.name === "Enterprise"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-background text-foreground shadow-raised hover:bg-accent"
-                  )}
-                >
-                  {isLoading === tier.priceId ? (
-                    <div className="flex items-center justify-center space-x-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Loading...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center space-x-2">
-                      <span>{tier.buttonText}</span>
-                      {tier.name !== "Free" && (
-                        <ArrowRight className="w-4 h-4" />
-                      )}
-                    </div>
-                  )}
-                </Button>
-
-                {tier.name === "Free" && (
-                  <p className="text-xs text-muted-foreground text-center mt-2">
-                    No credit card required
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* FAQ Section */}
-        <div className="mt-24 text-center">
-          <h2 className="text-3xl font-bold text-foreground mb-12">
-            Frequently Asked Questions
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto text-left">
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">
-                Can I upgrade or downgrade anytime?
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                Yes, you can change your plan at any time. Changes take effect
-                immediately and we&apos;ll prorate your billing accordingly.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">
-                What payment methods do you accept?
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                We accept all major credit cards, PayPal, and bank transfers for
-                enterprise customers.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">
-                Is there a free trial?
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                Our Free plan lets you explore Fable&apos;s core features. Pro
-                and Enterprise plans come with a 14-day money-back guarantee.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">
-                Do you offer discounts for students or nonprofits?
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                Paid plans are unfinished. Questions can go to GitHub issues.
-              </p>
-            </div>
-          </div>
-        </div>
+    <MaxWidthWrapper className="py-16">
+      <div className="mx-auto mb-12 max-w-2xl text-center">
+        <Badge className="mb-4 bg-secondary text-secondary-foreground">
+          Current plan
+        </Badge>
+        <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground">
+          Free while paid plans are unfinished
+        </h1>
+        <p className="text-lg text-muted-foreground">
+          Fable is a personal project. The working path is sign in, upload a
+          PDF, and chat with that file. There is no checkout yet.
+        </p>
       </div>
-    </div>
+
+      <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+        <Card className="shadow-raised">
+          <CardHeader>
+            <CardTitle className="text-2xl font-semibold">Free</CardTitle>
+            <p className="text-muted-foreground">
+              The plan available in the current app.
+            </p>
+            <p className="pt-4 text-4xl font-semibold tabular-nums">$0</p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <ul className="space-y-3">
+              {freeFeatures.map((feature) => (
+                <li key={feature} className="flex items-start gap-3 text-sm">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            <Button asChild className="w-full">
+              <Link href={user ? "/dashboard" : "/sign-up"}>
+                {user ? "Open the dashboard" : "Create an account"}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl font-semibold">Paid plans</CardTitle>
+            <p className="text-muted-foreground">
+              Pro and Enterprise are unfinished. Checkout, upgrades, and
+              invoices are not available.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <p className="text-sm text-muted-foreground">
+              Questions can go to GitHub issues. The help center also covers
+              the current limits.
+            </p>
+            <Button asChild variant="outline" className="w-full">
+              <Link href="/help-center#billing">Read the billing FAQ</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </MaxWidthWrapper>
   );
 }

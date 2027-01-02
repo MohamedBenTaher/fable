@@ -1,334 +1,127 @@
 import MaxWidthWrapper from "@/components/max-width-wrapper";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Search,
-  FileText,
-  MessageSquare,
-  Settings,
-  CreditCard,
-  Users,
-  Shield,
-} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { HelpFaq } from "@/components/help-faq";
+import { FileText, MessageSquare, Settings, CreditCard, Shield } from "lucide-react";
 import Link from "next/link";
+
+const categories = [
+  {
+    title: "Getting Started",
+    description: "Upload a PDF and open it to start a conversation.",
+    icon: FileText,
+    links: [
+      { href: "/dashboard", label: "How to upload your first document" },
+      { href: "#ai-responses", label: "Understanding AI responses" },
+      { href: "#formats", label: "Supported file formats" },
+    ],
+  },
+  {
+    title: "Using AI Chat",
+    description: "Ask questions about the document you uploaded.",
+    icon: MessageSquare,
+    links: [
+      { href: "#asking", label: "Best practices for asking questions" },
+      { href: "#limitations", label: "Understanding AI limitations" },
+      { href: "/dashboard", label: "Open a document to chat" },
+    ],
+  },
+  {
+    title: "Billing & Plans",
+    description: "The working product is the free PDF chat workflow.",
+    icon: CreditCard,
+    links: [
+      { href: "/pricing", label: "See the current plan" },
+      { href: "#billing", label: "Paid plans and billing" },
+      { href: "/support", label: "Ask about billing" },
+    ],
+  },
+  {
+    title: "Account Settings",
+    description: "Update your profile or recover access to your account.",
+    icon: Settings,
+    links: [
+      { href: "/profile", label: "Update profile information" },
+      { href: "/sign-in/forgot-password", label: "Change password" },
+      { href: "/profile", label: "Account details" },
+    ],
+  },
+  {
+    title: "Security & Privacy",
+    description: "Read how documents are stored and who can access them.",
+    icon: Shield,
+    links: [
+      { href: "/security", label: "How documents are stored" },
+      { href: "/privacy-policy", label: "Privacy policy" },
+      { href: "#security", label: "How secure is my data?" },
+    ],
+  },
+];
 
 export default function HelpCenterPage() {
   return (
-    <MaxWidthWrapper className="py-24">
-      <div className="text-center mb-16">
-        <h1 className="text-4xl font-bold text-foreground mb-4">
+    <MaxWidthWrapper className="py-16">
+      <div className="mb-12 text-center">
+        <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground">
           Help Center
         </h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-          Find answers to frequently asked questions and learn how to get the
-          most out of Fable.
+        <p className="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground">
+          Find answers for uploading a PDF, chatting with that file, and
+          managing your account.
         </p>
-
-        {/* Search Bar */}
-        <div className="relative max-w-md mx-auto">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground dark:text-muted-foreground h-5 w-5" />
-          <Input
-            placeholder="Search for help..."
-            className="pl-10 pr-4 py-3 bg-card border-border text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground"
-          />
-        </div>
       </div>
 
-      {/* Categories */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-        <Card className="hover:shadow-lg dark:hover:shadow-gray-700/20 transition-shadow cursor-pointer bg-card border-border">
-          <CardHeader>
-            <FileText className="h-8 w-8 text-foreground mb-2" />
-            <CardTitle className="text-lg text-foreground">
-              Getting Started
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Learn the basics of uploading documents and starting
-              conversations.
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                How to upload your first document
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Understanding AI responses
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Supported file formats
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg dark:hover:shadow-gray-700/20 transition-shadow cursor-pointer bg-card border-border">
-          <CardHeader>
-            <MessageSquare className="h-8 w-8 text-foreground mb-2" />
-            <CardTitle className="text-lg text-foreground">
-              Using AI Chat
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Maximize your AI conversations and get better insights.
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Best practices for asking questions
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Export and share conversations
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Understanding AI limitations
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg dark:hover:shadow-gray-700/20 transition-shadow cursor-pointer bg-card border-border">
-          <CardHeader>
-            <CreditCard className="h-8 w-8 text-foreground mb-2" />
-            <CardTitle className="text-lg text-foreground">
-              Billing & Plans
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Manage your subscription and understand pricing.
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Upgrade or downgrade plans
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Payment methods and billing
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Cancel your subscription
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg dark:hover:shadow-gray-700/20 transition-shadow cursor-pointer bg-card border-border">
-          <CardHeader>
-            <Settings className="h-8 w-8 text-foreground mb-2" />
-            <CardTitle className="text-lg text-foreground">
-              Account Settings
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Customize your account and manage preferences.
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Update profile information
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Change password
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Notification settings
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg dark:hover:shadow-gray-700/20 transition-shadow cursor-pointer bg-card border-border">
-          <CardHeader>
-            <Users className="h-8 w-8 text-teal-600 dark:text-teal-400 mb-2" />
-            <CardTitle className="text-lg text-foreground">
-              Team Features
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Collaborate with your team and share documents.
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Invite team members
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Share documents and conversations
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Manage team permissions
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg dark:hover:shadow-gray-700/20 transition-shadow cursor-pointer bg-card border-border">
-          <CardHeader>
-            <Shield className="h-8 w-8 text-red-600 dark:text-red-400 mb-2" />
-            <CardTitle className="text-lg text-foreground">
-              Security & Privacy
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Learn about data protection and security measures.
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/security"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Data encryption and storage
-              </Link>
-              <Link
-                href="/privacy-policy"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Privacy policy
-              </Link>
-              <Link
-                href="#"
-                className="block text-sm text-foreground hover:underline"
-              >
-                Two-factor authentication
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="mb-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {categories.map((category) => {
+          const Icon = category.icon;
+          return (
+            <Card
+              key={category.title}
+              className="transition-shadow duration-150 hover:shadow-raised-hover"
+            >
+              <CardHeader>
+                <Icon className="mb-2 h-8 w-8 text-foreground" />
+                <CardTitle className="text-lg text-foreground">
+                  {category.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="mb-4 text-muted-foreground">{category.description}</p>
+                <div className="space-y-2">
+                  {category.links.map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      className="block text-sm text-foreground hover:underline"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* FAQ Section */}
       <div className="mb-16">
-        <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
+        <h2 className="mb-8 text-center text-2xl font-semibold tracking-tight text-foreground">
           Frequently Asked Questions
         </h2>
-        <div className="space-y-6 max-w-3xl mx-auto">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-lg text-foreground">
-                What file formats are supported?
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Fable currently supports PDF files only. Word documents,
-                PowerPoint presentations, and text files are not supported.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-lg text-foreground">
-                How secure is my data?
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Your documents are encrypted in transit and at rest. We use
-                enterprise-grade security measures and never use your content to
-                train our AI models. Learn more on our{" "}
-                <Link
-                  href="/security"
-                  className="text-foreground hover:underline"
-                >
-                  security page
-                </Link>
-                .
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-lg text-foreground">
-                Can I cancel my subscription anytime?
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Paid subscriptions are unfinished in this personal project, so
-                there is no active billing flow to cancel yet.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-lg text-foreground">
-                Is there a limit on document size?
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                PDF uploads are limited to 4MB. Larger files are rejected by
-                the upload handler.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+        <HelpFaq />
       </div>
 
-      {/* Contact Support */}
-      <div className="text-center bg-muted p-8 rounded-lg border border-border">
-        <h3 className="text-xl font-bold text-foreground mb-4">
+      <Card className="px-6 py-10 text-center">
+        <h3 className="mb-3 text-xl font-semibold tracking-tight text-foreground">
           Still need help?
         </h3>
-        <p className="text-muted-foreground mb-6">
+        <p className="mb-6 text-muted-foreground">
           Open a GitHub issue if you still need help with setup or a bug.
         </p>
-        <Link
-          href="/support"
-          className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-medium rounded-lg transition-colors"
-        >
-          Get help
-        </Link>
-      </div>
+        <Button asChild>
+          <Link href="/support">Get help</Link>
+        </Button>
+      </Card>
     </MaxWidthWrapper>
   );
 }

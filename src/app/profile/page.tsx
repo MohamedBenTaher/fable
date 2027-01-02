@@ -4,17 +4,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-  User,
-  MapPin,
-  FileText,
-  Crown,
-  CheckCircle,
-  Camera,
-  Edit3,
-  Star,
-  Zap,
-} from "lucide-react";
+import { User, MapPin, FileText, CheckCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,7 +22,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 const profileSchema = z.object({
   displayName: z.string().min(2, "Name must be at least 2 characters"),
@@ -55,9 +46,15 @@ interface Profile {
   image?: string;
 }
 
+interface AccountStats {
+  documentsUploaded: number;
+  conversations: number;
+}
+
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [stats, setStats] = useState<AccountStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [profileCompletion, setProfileCompletion] = useState(0);
@@ -73,7 +70,6 @@ export default function ProfilePage() {
     },
   });
 
-  // Calculate profile completion percentage
   useEffect(() => {
     const subscription = form.watch((value) => {
       let completed = 0;
@@ -96,7 +92,11 @@ export default function ProfilePage() {
         if (userData) {
           setUser(userData as User);
 
-          const profileResponse = await fetch(`/api/profile/${userData.id}`);
+          const [profileResponse, statsResponse] = await Promise.all([
+            fetch(`/api/profile/${userData.id}`),
+            fetch("/api/account/stats"),
+          ]);
+
           if (profileResponse.ok) {
             const profileData: Profile = await profileResponse.json();
             setProfile(profileData);
@@ -105,6 +105,11 @@ export default function ProfilePage() {
               country: profileData.country || "",
               bio: profileData.bio || "",
             });
+          }
+
+          if (statsResponse.ok) {
+            const statsData = (await statsResponse.json()) as AccountStats;
+            setStats(statsData);
           }
         }
       } catch (error) {
@@ -162,14 +167,21 @@ export default function ProfilePage() {
     return email ? email.charAt(0).toUpperCase() : "U";
   };
 
-  const isPremium = user?.userType === "premium";
-
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-foreground border-t-transparent"></div>
-          <p className="text-muted-foreground font-medium">Loading your profile...</p>
+      <div className="min-h-screen bg-background">
+        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-8 space-y-3 text-center">
+            <Skeleton className="mx-auto h-10 w-48" />
+            <Skeleton className="mx-auto h-5 w-72" />
+          </div>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <Skeleton className="h-[32rem] lg:col-span-2" />
+            <div className="space-y-6">
+              <Skeleton className="h-56" />
+              <Skeleton className="h-40" />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -177,61 +189,41 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-foreground">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-8 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight text-foreground">
             Your Profile
           </h1>
-          <p className="mt-2 text-muted-foreground text-lg">
+          <p className="mt-2 text-lg text-muted-foreground">
             Manage your account settings and preferences
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - Profile Info */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Profile Overview Card */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
             <Card className="shadow-raised">
               <CardHeader className="pb-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-4">
-                    <div className="relative">
-                      <Avatar className="h-20 w-20 ring-4 ring-white shadow-lg">
-                        <AvatarImage
-                          src={profile?.image || ""}
-                          alt={user?.email || ""}
-                        />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">
-                          {user?.email ? getUserInitials(user.email) : "U"}
-                        </AvatarFallback>
-                      </Avatar>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="absolute -bottom-2 -right-2 rounded-full h-8 w-8 p-0 shadow-lg"
-                      >
-                        <Camera className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <Avatar className="h-20 w-20 ring-4 ring-background">
+                      <AvatarImage
+                        src={profile?.image || ""}
+                        alt={user?.email || ""}
+                      />
+                      <AvatarFallback className="bg-primary text-2xl font-semibold text-primary-foreground">
+                        {user?.email ? getUserInitials(user.email) : "U"}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="space-y-1">
-                      <div className="flex items-center space-x-2">
-                        <h2 className="text-2xl font-bold text-foreground">
-                          {profile?.displayName || "Complete your profile"}
-                        </h2>
-                        {isPremium && (
-                          <Badge className="bg-secondary text-secondary-foreground">
-                            <Crown className="h-3 w-3 mr-1" />
-                            Premium
-                          </Badge>
-                        )}
-                      </div>
+                      <h2 className="text-2xl font-semibold text-foreground">
+                        {profile?.displayName || "Complete your profile"}
+                      </h2>
                       <p className="text-muted-foreground">{user?.email}</p>
                       <div className="flex items-center space-x-2">
                         <span className="text-sm text-muted-foreground">
                           Profile completion:
                         </span>
-                        <span className="text-sm font-medium text-foreground">
+                        <span className="text-sm font-medium tabular-nums text-foreground">
                           {Math.round(profileCompletion)}%
                         </span>
                       </div>
@@ -239,7 +231,6 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                {/* Progress Bar */}
                 <div className="mt-4">
                   <Progress
                     value={profileCompletion}
@@ -255,77 +246,68 @@ export default function ProfilePage() {
                     onSubmit={form.handleSubmit(onSubmit)}
                     className="space-y-6"
                   >
-                    {/* Display Name */}
                     <FormField
                       control={form.control}
                       name="displayName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center space-x-2 text-foreground font-medium">
+                          <FormLabel className="flex items-center space-x-2 font-medium text-foreground">
                             <User className="h-4 w-4 text-foreground" />
                             <span>Display Name *</span>
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Input
-                                {...field}
-                                placeholder="Enter your display name"
-                                className="pl-4 pr-10 h-12 border-border focus-visible:ring-ring transition-colors"
-                              />
-                              <Edit3 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            </div>
+                            <Input
+                              {...field}
+                              placeholder="Enter your display name"
+                              className="h-12"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
 
-                    {/* Country */}
                     <FormField
                       control={form.control}
                       name="country"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center space-x-2 text-foreground font-medium">
-                            <MapPin className="h-4 w-4 text-green-600" />
+                          <FormLabel className="flex items-center space-x-2 font-medium text-foreground">
+                            <MapPin className="h-4 w-4 text-foreground" />
                             <span>Country</span>
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Input
-                                {...field}
-                                placeholder="Enter your country"
-                                className="pl-4 pr-10 h-12 border-border focus-visible:ring-ring transition-colors"
-                              />
-                              <Edit3 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            </div>
+                            <Input
+                              {...field}
+                              placeholder="Enter your country"
+                              className="h-12"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
 
-                    {/* Bio */}
                     <FormField
                       control={form.control}
                       name="bio"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center space-x-2 text-foreground font-medium">
-                            <FileText className="h-4 w-4 text-purple-600" />
+                          <FormLabel className="flex items-center space-x-2 font-medium text-foreground">
+                            <FileText className="h-4 w-4 text-foreground" />
                             <span>Bio</span>
                           </FormLabel>
                           <FormControl>
                             <Textarea
                               {...field}
                               placeholder="Tell us about yourself..."
-                              className="min-h-[120px] border-border focus-visible:ring-ring transition-colors resize-none"
+                              className="min-h-[120px] resize-none"
                               maxLength={500}
                             />
                           </FormControl>
-                          <div className="flex justify-between items-center">
+                          <div className="flex items-center justify-between">
                             <FormMessage />
-                            <span className="text-sm text-muted-foreground">
+                            <span className="text-sm tabular-nums text-muted-foreground">
                               {form.watch("bio")?.length || 0}/500
                             </span>
                           </div>
@@ -333,7 +315,6 @@ export default function ProfilePage() {
                       )}
                     />
 
-                    {/* Submit Buttons */}
                     <div className="flex justify-end space-x-3 pt-4">
                       <Button
                         type="button"
@@ -350,7 +331,7 @@ export default function ProfilePage() {
                       >
                         {isSaving ? (
                           <div className="flex items-center space-x-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
                             <span>Saving...</span>
                           </div>
                         ) : (
@@ -367,128 +348,42 @@ export default function ProfilePage() {
             </Card>
           </div>
 
-          {/* Right Column - Account Type & Premium */}
           <div className="space-y-6">
-            {/* Account Type Card */}
             <Card className="shadow-raised">
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  {isPremium ? (
-                    <Crown className="h-5 w-5 text-yellow-500" />
-                  ) : (
-                    <Star className="h-5 w-5 text-muted-foreground" />
-                  )}
-                  <span>Account Type</span>
-                </CardTitle>
+                <CardTitle>Account Type</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Current Plan:</span>
-                  <Badge
-                    variant={isPremium ? "default" : "secondary"}
-                    className={
-                      isPremium
-                        ? "bg-primary"
-                        : ""
-                    }
-                  >
-                    {isPremium ? "Premium" : "Free"}
-                  </Badge>
+                  <Badge variant="secondary">Free</Badge>
                 </div>
-
-                {isPremium ? (
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-2 text-green-600">
-                      <CheckCircle className="h-4 w-4" />
-                      <span className="text-sm">Unlimited PDF uploads</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-green-600">
-                      <CheckCircle className="h-4 w-4" />
-                      <span className="text-sm">Advanced AI features</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-green-600">
-                      <CheckCircle className="h-4 w-4" />
-                      <span className="text-sm">Priority support</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-green-600">
-                      <CheckCircle className="h-4 w-4" />
-                      <span className="text-sm">Export conversations</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="rounded-lg bg-muted p-4">
-                      <div className="flex items-center space-x-2 mb-2">
-                        <Zap className="h-5 w-5 text-foreground" />
-                        <span className="font-semibold text-foreground">
-                          Upgrade to Premium
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        Unlock powerful features and get the most out of Fable
-                      </p>
-
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center space-x-2 text-foreground">
-                          <CheckCircle className="h-4 w-4" />
-                          <span className="text-sm">Unlimited PDF uploads</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-foreground">
-                          <CheckCircle className="h-4 w-4" />
-                          <span className="text-sm">Advanced AI analysis</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-foreground">
-                          <CheckCircle className="h-4 w-4" />
-                          <span className="text-sm">Priority support</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-foreground">
-                          <CheckCircle className="h-4 w-4" />
-                          <span className="text-sm">Export & sharing</span>
-                        </div>
-                      </div>
-
-                      <Button className="w-full">
-                        <Crown className="h-4 w-4 mr-2" />
-                        Upgrade to Premium
-                      </Button>
-                    </div>
-
-                    <Separator />
-
-                    <div className="text-center">
-                      <p className="text-sm text-muted-foreground mb-2">
-                        Free Plan Limits:
-                      </p>
-                      <div className="grid grid-cols-1 gap-2 text-xs text-muted-foreground">
-                        <div>• 5 PDF uploads per month</div>
-                        <div>• Basic AI responses</div>
-                        <div>• Standard support</div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                <p className="text-sm text-muted-foreground">
+                  Paid plans are unfinished. The working path is upload a PDF
+                  and chat with that file.
+                </p>
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/pricing">See the current plan</Link>
+                </Button>
               </CardContent>
             </Card>
 
-            {/* Quick Stats Card */}
             <Card className="shadow-raised">
               <CardHeader>
                 <CardTitle className="text-lg">Quick Stats</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Documents uploaded:</span>
-                  <Badge variant="outline">0</Badge>
+                  <Badge variant="outline" className="tabular-nums">
+                    {stats?.documentsUploaded ?? "–"}
+                  </Badge>
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Conversations:</span>
-                  <Badge variant="outline">0</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Member since:</span>
-                  <span className="text-sm text-muted-foreground">
-                    {new Date().toLocaleDateString()}
-                  </span>
+                  <Badge variant="outline" className="tabular-nums">
+                    {stats?.conversations ?? "–"}
+                  </Badge>
                 </div>
               </CardContent>
             </Card>

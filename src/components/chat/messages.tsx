@@ -1,25 +1,41 @@
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { ChatContext } from "./chat-context";
-import { useIntersection } from "@mantine/hooks";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { INFINITE_QUERY_LIMIT } from "@/config/infinite-query";
 import Message from "./message";
+import { Skeleton } from "../ui/skeleton";
 
 interface MessagesProps {
   fileId: string;
+  conversationId: number | null;
+  isNewThread: boolean;
 }
 
-export function Messages({ fileId }: MessagesProps) {
+export function Messages({
+  fileId,
+  conversationId,
+  isNewThread,
+}: MessagesProps) {
   const { isLoading: isAiThinking } = useContext(ChatContext);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [isSentinelVisible, setIsSentinelVisible] = useState(false);
   const { data, fetchNextPage, isLoading, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      queryKey: ["messages", fileId],
+      queryKey: ["messages", fileId, isNewThread ? "new" : conversationId],
+      enabled: !isNewThread,
       queryFn: async ({ pageParam = 1 }) => {
+        const params = new URLSearchParams({
+          limit: String(INFINITE_QUERY_LIMIT),
+          page: String(pageParam),
+        });
+        if (conversationId) {
+          params.set("conversationId", String(conversationId));
+        }
         const response = await fetch(
-          `/api/files/${fileId}/messages?limit=${INFINITE_QUERY_LIMIT}&page=${pageParam}`
+          `/api/files/${fileId}/messages?${params.toString()}`
         );
         const data = await response.json();
         return data;
@@ -52,10 +68,23 @@ export function Messages({ fileId }: MessagesProps) {
     ...messages,
   ];
 
-  const { ref: intersectionRef, entry } = useIntersection({
-    root: scrollAreaRef.current,
-    threshold: 1,
-  });
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    const root = scrollAreaRef.current;
+    if (!sentinel || !root) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSentinelVisible(Boolean(entry?.isIntersecting));
+      },
+      { root, threshold: 1 }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasNextPage, combinedMessages.length]);
 
   useEffect(() => {
     if (bottomRef.current) {
@@ -70,16 +99,16 @@ export function Messages({ fileId }: MessagesProps) {
   }, [combinedMessages.length, isAiThinking]);
 
   useEffect(() => {
-    if (entry?.isIntersecting && hasNextPage && !isFetchingNextPage) {
+    if (isSentinelVisible && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [entry, fetchNextPage, hasNextPage, isFetchingNextPage]);
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isSentinelVisible]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-muted/40">
       <div
         ref={scrollAreaRef}
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4"
+        className="pdf-scroller min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4"
       >
         {combinedMessages && combinedMessages.length > 0 ? (
           <>
@@ -89,7 +118,7 @@ export function Messages({ fileId }: MessagesProps) {
               </div>
             )}
 
-            {hasNextPage && <div ref={intersectionRef} className="h-1" />}
+            {hasNextPage && <div ref={sentinelRef} className="h-1" />}
 
             <div className="space-y-4">
               {combinedMessages
@@ -114,9 +143,9 @@ export function Messages({ fileId }: MessagesProps) {
           </>
         ) : isLoading ? (
           <div className="space-y-4">
-            <div className="h-16 rounded-lg bg-muted" />
-            <div className="h-16 rounded-lg bg-muted" />
-            <div className="h-16 rounded-lg bg-muted" />
+            <Skeleton className="h-16 rounded-lg" />
+            <Skeleton className="h-16 rounded-lg" />
+            <Skeleton className="h-16 rounded-lg" />
           </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-4 text-center">

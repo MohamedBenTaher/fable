@@ -1,391 +1,113 @@
 import MaxWidthWrapper from "@/components/max-width-wrapper";
+import Link from "next/link";
 
 export default function TermsOfServicePage() {
   return (
-    <MaxWidthWrapper className="py-24">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">
+    <MaxWidthWrapper className="py-16">
+      <div className="mx-auto max-w-3xl">
+        <div className="mb-12 text-center">
+          <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground">
             Terms of Service
           </h1>
-          <p className="text-muted-foreground">
-            Last updated:{" "}
-            {new Date().toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </p>
+          <p className="text-muted-foreground">Last updated: January 2, 2027</p>
         </div>
 
-        <div className="prose prose-lg max-w-none">
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Agreement to Terms
+        <div className="space-y-10">
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              The current service
             </h2>
-            <p className="text-foreground leading-relaxed">
-              By accessing and using Fable&apos;s AI-powered document analysis
-              service, you agree to be bound by these Terms of Service
-              (&quot;Terms&quot;). If you do not agree to these Terms, please do
-              not use our service.
+            <p className="leading-relaxed text-foreground">
+              Fable is a personal project. The working service lets a signed-in
+              user upload a PDF and ask questions about that file. Paid plans,
+              team collaboration, sharing, and export are unfinished.
             </p>
           </section>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Description of Service
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              Accounts
             </h2>
-            <p className="text-foreground mb-4">
-              Fable provides an AI-powered platform that allows users to:
+            <ul className="list-disc space-y-2 pl-5 text-foreground">
+              <li>You must provide an email address you can access.</li>
+              <li>You are responsible for activity on your account.</li>
+              <li>You must be at least 18 years old to create an account.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              Acceptable use
+            </h2>
+            <ul className="list-disc space-y-2 pl-5 text-foreground">
+              <li>Upload only documents you own or have permission to use.</li>
+              <li>Do not upload illegal, harmful, or abusive content.</li>
+              <li>Do not attempt to access another user&apos;s files or account.</li>
+              <li>Do not upload malware or try to disrupt the service.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              Your content
+            </h2>
+            <p className="leading-relaxed text-foreground">
+              You keep ownership of documents you upload. Fable processes those
+              files to extract text, search that text, and generate answers.
+              You can delete a document from the dashboard.
             </p>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>
-                Upload and analyze documents using artificial intelligence
-              </li>
-              <li>Engage in conversations with AI about document content</li>
-              <li>Extract insights and summaries from uploaded materials</li>
-              <li>Export and share AI-generated responses and analyses</li>
-              <li>Collaborate with team members on document analysis</li>
-            </ul>
           </section>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              User Accounts and Registration
-            </h2>
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Account Creation
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
-              <li>
-                You must provide accurate and complete information when creating
-                an account
-              </li>
-              <li>
-                You are responsible for maintaining the security of your account
-                credentials
-              </li>
-              <li>You must be at least 18 years old to create an account</li>
-              <li>One person or entity may maintain only one account</li>
-            </ul>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Account Responsibility
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>
-                You are responsible for all activities that occur under your
-                account
-              </li>
-              <li>You must notify us immediately of any unauthorized use</li>
-              <li>
-                We reserve the right to suspend or terminate accounts that
-                violate these Terms
-              </li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Acceptable Use Policy
-            </h2>
-            <div className="bg-red-50 p-6 rounded-lg mb-4">
-              <h3 className="text-lg font-semibold text-red-900 mb-2">
-                🚫 Prohibited Activities
-              </h3>
-              <p className="text-red-800">
-                The following activities are strictly prohibited when using
-                Fable.
-              </p>
-            </div>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              You may NOT:
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>
-                Upload content that is illegal, harmful, threatening, or abusive
-              </li>
-              <li>Violate any intellectual property rights</li>
-              <li>Upload malware, viruses, or harmful code</li>
-              <li>Attempt to reverse engineer or compromise our systems</li>
-              <li>Use the service for spam or unsolicited communications</li>
-              <li>Share account credentials with unauthorized users</li>
-              <li>
-                Scrape or extract data from our platform without permission
-              </li>
-              <li>Use the service to compete with Fable</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Content and Intellectual Property
-            </h2>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Your Content
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
-              <li>
-                You retain ownership of all documents and content you upload
-              </li>
-              <li>
-                You grant us a limited license to process your content for
-                service delivery
-              </li>
-              <li>
-                You are responsible for ensuring you have rights to upload and
-                analyze content
-              </li>
-              <li>
-                We do not claim ownership of your documents or AI conversations
-              </li>
-            </ul>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Our Platform
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>
-                Fable retains all rights to our platform, AI models, and
-                technology
-              </li>
-              <li>
-                Our service is protected by copyright, trademark, and other laws
-              </li>
-              <li>
-                You may not copy, modify, or create derivative works of our
-                platform
-              </li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Subscription and Payment Terms
-            </h2>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
               Billing
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
-              <li>
-                Subscription fees are billed in advance on a monthly or annual
-                basis
-              </li>
-              <li>All fees are non-refundable except as required by law</li>
-              <li>
-                We may change pricing with 30 days&apos; notice to existing
-                subscribers
-              </li>
-              <li>
-                Taxes may be added to your subscription fee as required by law
-              </li>
-            </ul>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Cancellation
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>
-                You may cancel your subscription at any time from your account
-                settings
-              </li>
-              <li>
-                Cancellation takes effect at the end of your current billing
-                period
-              </li>
-              <li>We may suspend or terminate service for non-payment</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Privacy and Data Protection
             </h2>
-            <p className="text-foreground mb-4">
-              Your privacy is important to us. Our collection and use of
-              personal information is governed by our Privacy Policy, which is
-              incorporated into these Terms by reference.
-            </p>
-            <div className="bg-muted p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                🔒 Data Security Promise
-              </h3>
-              <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                <li>We encrypt your data in transit and at rest</li>
-                <li>We never use your content to train our AI models</li>
-                <li>We implement industry-standard security measures</li>
-                <li>You can delete your data at any time</li>
-              </ul>
-            </div>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Service Availability and Limitations
-            </h2>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Service Level
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
-              <li>
-                We strive for 99.9% uptime but do not guarantee uninterrupted
-                service
-              </li>
-              <li>
-                We may perform maintenance that temporarily affects service
-                availability
-              </li>
-              <li>
-                We reserve the right to modify or discontinue features with
-                notice
-              </li>
-            </ul>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Usage Limits
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>Usage limits vary by subscription plan</li>
-              <li>Excessive usage may result in service throttling</li>
-              <li>
-                We may implement reasonable usage policies to ensure fair access
-              </li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Disclaimers and Limitations of Liability
-            </h2>
-
-            <div className="bg-yellow-50 p-6 rounded-lg mb-4">
-              <h3 className="text-lg font-semibold text-yellow-900 mb-2">
-                ⚠️ Important Disclaimers
-              </h3>
-              <p className="text-yellow-800">
-                AI-generated responses are for informational purposes only and
-                should not be considered professional advice.
-              </p>
-            </div>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Service Disclaimers
-            </h3>
-            <ul className="list-disc list-inside text-foreground space-y-2 mb-4">
-              <li>
-                Our service is provided &quot;as is&quot; without warranties of
-                any kind
-              </li>
-              <li>AI responses may contain errors or inaccuracies</li>
-              <li>
-                We do not guarantee the accuracy, completeness, or reliability
-                of AI outputs
-              </li>
-              <li>Users should verify important information independently</li>
-            </ul>
-
-            <h3 className="text-xl font-semibold text-foreground mb-3">
-              Limitation of Liability
-            </h3>
-            <p className="text-foreground mb-4">
-              To the maximum extent permitted by law, Fable shall not be liable
-              for any indirect, incidental, special, consequential, or punitive
-              damages, including but not limited to loss of profits, data, or
-              business interruption.
+            <p className="leading-relaxed text-foreground">
+              The current app is free to use. There is no checkout, subscription,
+              or invoice flow yet. See{" "}
+              <Link href="/pricing" className="underline-offset-4 hover:underline">
+                pricing
+              </Link>{" "}
+              for the current plan.
             </p>
           </section>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Indemnification
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              AI answers
             </h2>
-            <p className="text-foreground">
-              You agree to indemnify and hold harmless Fable from any claims,
-              damages, or expenses arising from your use of the service,
-              violation of these Terms, or infringement of any rights of another
-              party.
+            <p className="leading-relaxed text-foreground">
+              Answers are generated from the uploaded PDF and can be incomplete
+              or wrong. They are not professional advice. Verify important
+              information in the original document.
             </p>
           </section>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Termination
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              Availability
             </h2>
-            <ul className="list-disc list-inside text-foreground space-y-2">
-              <li>
-                Either party may terminate the agreement at any time with or
-                without cause
-              </li>
-              <li>
-                We may immediately suspend or terminate accounts that violate
-                these Terms
-              </li>
-              <li>
-                Upon termination, your right to use the service ceases
-                immediately
-              </li>
-              <li>
-                We will provide reasonable opportunity to export your data
-                before deletion
-              </li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Governing Law and Disputes
-            </h2>
-            <p className="text-foreground mb-4">
-              These Terms are governed by the laws of California, United States.
-              Any disputes will be resolved through binding arbitration in San
-              Francisco, California.
+            <p className="leading-relaxed text-foreground">
+              The service is provided as is. Features may change, and the app
+              may be unavailable during maintenance or hosting issues.
             </p>
           </section>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Changes to Terms
+          <section>
+            <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
+              Contact
             </h2>
-            <p className="text-foreground">
-              We may modify these Terms at any time. Material changes will be
-              communicated via email or platform notification at least 30 days
-              before taking effect. Your continued use constitutes acceptance of
-              the updated Terms.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Contact Information
-            </h2>
-            <div className="rounded-lg bg-muted p-6">
-              <p className="text-foreground mb-4">
-                If you have questions about these Terms of Service, open an
-                issue on{" "}
-                <a
-                  href="https://github.com/MohamedBenTaher/fable/issues"
-                  className="text-foreground hover:underline"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  GitHub
-                </a>
-                .
-              </p>
-            </div>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">
-              Severability
-            </h2>
-            <p className="text-foreground">
-              If any provision of these Terms is found to be unenforceable, the
-              remaining provisions will continue in full force and effect.
+            <p className="leading-relaxed text-foreground">
+              Questions about these terms can go to{" "}
+              <a
+                href="https://github.com/MohamedBenTaher/fable/issues"
+                className="underline-offset-4 hover:underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub issues
+              </a>
+              .
             </p>
           </section>
         </div>

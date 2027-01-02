@@ -22,6 +22,19 @@ function shapeErrors(args: { err: unknown; typedData: unknown; ctx: unknown }) {
       code: (err as ErrorWithCode).code ?? "ERROR",
       message: `DEV ONLY ENABLED - ${err.message}`,
     };
+  } else if (isDev) {
+    console.error(err);
+    const message =
+      typeof err === "object" &&
+      err !== null &&
+      "message" in err &&
+      typeof err.message === "string"
+        ? err.message
+        : "Something went wrong";
+    return {
+      code: "ERROR",
+      message: `DEV ONLY ENABLED - ${message}`,
+    };
   } else {
     return {
       code: "ERROR",

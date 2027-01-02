@@ -1,14 +1,71 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Expand, Loader2 } from "lucide-react";
-import SimpleBar from "simplebar-react";
+import { ScrollArea } from "./ui/scroll-area";
 import { Document, Page } from "react-pdf";
 import { useToast } from "./ui/use-toast";
 import { useResizeDetector } from "react-resize-detector";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "./ui/tooltip";
 
 interface PdfFullscreenProps {
   fileUrl: string;
+}
+
+function LazyPdfPage({
+  pageNumber,
+  width,
+}: {
+  pageNumber: number;
+  width: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(pageNumber <= 2);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || visible) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+        }
+      },
+      { rootMargin: "400px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className="mb-4 min-h-[28rem]">
+      {visible ? (
+        <Page
+          width={width}
+          pageNumber={pageNumber}
+          scale={1.2}
+          className="shadow-raised"
+        />
+      ) : null}
+    </div>
+  );
 }
 
 const PdfFullscreen = ({ fileUrl }: PdfFullscreenProps) => {
@@ -19,30 +76,29 @@ const PdfFullscreen = ({ fileUrl }: PdfFullscreenProps) => {
   const { width, ref } = useResizeDetector();
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(v) => {
-        if (!v) {
-          setIsOpen(v);
-        }
-      }}
-    >
-      <DialogTrigger onClick={() => setIsOpen(true)} asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-10 w-10 p-0"
-          aria-label="Open PDF fullscreen"
-        >
-          <Expand className="h-3 w-3" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-7xl w-full h-[90vh]">
-        <SimpleBar
-          autoHide={false}
-          className="max-h-[calc(90vh-4rem)] mt-6"
-          style={{ maxHeight: "calc(90vh - 4rem)" }}
-        >
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Open PDF fullscreen"
+            >
+              <Expand className="h-4 w-4" />
+            </Button>
+          </DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent>Fullscreen</TooltipContent>
+      </Tooltip>
+      <DialogContent className="h-[90vh] w-full max-w-7xl">
+        <DialogHeader>
+          <DialogTitle>Document preview</DialogTitle>
+          <DialogDescription>
+            Scroll through every page of this PDF.
+          </DialogDescription>
+        </DialogHeader>
+        <ScrollArea className="mt-2 h-[calc(90vh-7rem)]">
           <div ref={ref} className="pb-4">
             <Document
               loading={
@@ -61,18 +117,16 @@ const PdfFullscreen = ({ fileUrl }: PdfFullscreenProps) => {
               file={fileUrl}
               className="max-h-full"
             >
-              {new Array(numPages).fill(0).map((_, i) => (
-                <Page
+              {Array.from({ length: numPages ?? 0 }).map((_, i) => (
+                <LazyPdfPage
                   key={i}
-                  width={width ? Math.min(width - 32, 800) : 600}
                   pageNumber={i + 1}
-                  scale={1.2} // Slightly larger scale for fullscreen
-                  className="mb-4 shadow-lg"
+                  width={width ? Math.min(width - 32, 800) : 600}
                 />
               ))}
             </Document>
           </div>
-        </SimpleBar>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

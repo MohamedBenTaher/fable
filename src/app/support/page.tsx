@@ -7,9 +7,9 @@ import { githubIssuesUrl } from "@/app-config";
 
 export default function SupportPage() {
   return (
-    <MaxWidthWrapper className="py-24">
+    <MaxWidthWrapper className="py-16">
       <div className="text-center mb-16">
-        <h1 className="text-4xl font-bold text-foreground mb-4">
+        <h1 className="text-4xl font-semibold tracking-tight text-foreground mb-4">
           How can we help you?
         </h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -39,7 +39,7 @@ export default function SupportPage() {
       </div>
 
       <div className="mb-16">
-        <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground mb-8 text-center">
           Quick Help
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -61,7 +61,7 @@ export default function SupportPage() {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <FileText className="h-8 w-8 text-green-600 mx-auto mb-3" />
+              <FileText className="h-8 w-8 text-foreground mx-auto mb-3" />
               <h3 className="font-semibold mb-2">Document Upload</h3>
               <p className="text-sm text-muted-foreground mb-3">
                 Troubleshoot file upload issues
@@ -77,7 +77,7 @@ export default function SupportPage() {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <Shield className="h-8 w-8 text-orange-600 mx-auto mb-3" />
+              <Shield className="h-8 w-8 text-foreground mx-auto mb-3" />
               <h3 className="font-semibold mb-2">Security & Privacy</h3>
               <p className="text-sm text-muted-foreground mb-3">
                 Learn about data protection

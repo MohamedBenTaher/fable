@@ -28,6 +28,8 @@ type StreamResponse = {
   isLoading: boolean;
   currentConversationId: number | null;
   setCurrentConversationId: (id: number | null) => void;
+  isNewThread: boolean;
+  startNewThread: () => void;
 };
 
 export const ChatContext = createContext<StreamResponse>({
@@ -37,6 +39,8 @@ export const ChatContext = createContext<StreamResponse>({
   isLoading: false,
   currentConversationId: null,
   setCurrentConversationId: () => {},
+  isNewThread: false,
+  startNewThread: () => {},
 });
 
 interface Props {
@@ -50,6 +54,23 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
   const [currentConversationId, setCurrentConversationId] = useState<
     number | null
   >(null);
+  const [isNewThread, setIsNewThread] = useState(false);
+
+  const selectConversation = (id: number | null) => {
+    setCurrentConversationId(id);
+    setIsNewThread(false);
+  };
+
+  const startNewThread = () => {
+    setCurrentConversationId(null);
+    setIsNewThread(true);
+  };
+
+  const messagesQueryKey = [
+    "messages",
+    fileId.toString(),
+    isNewThread ? "new" : currentConversationId,
+  ] as const;
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -88,18 +109,15 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
 
       // Cancel any outgoing revalidations
       await queryClient.cancelQueries({
-        queryKey: ["messages", fileId.toString()],
+        queryKey: messagesQueryKey,
       });
 
       // Snapshot the previous value
-      const previousMessages = queryClient.getQueryData([
-        "messages",
-        fileId.toString(),
-      ]);
+      const previousMessages = queryClient.getQueryData(messagesQueryKey);
 
       // Optimistically update to the new value
       queryClient.setQueryData(
-        ["messages", fileId.toString()],
+        messagesQueryKey,
         (old: QueryData | undefined) => {
           if (!old) {
             return {
@@ -174,6 +192,7 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
             const parsedChunk = JSON.parse(chunkValue);
             if (parsedChunk.conversationId && !currentConversationId) {
               setCurrentConversationId(parsedChunk.conversationId);
+              setIsNewThread(false);
             }
             accResponse += parsedChunk.content || chunkValue;
           } catch {
@@ -183,7 +202,7 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
 
           // append chunk to the actual message
           queryClient.setQueryData(
-            ["messages", fileId.toString()],
+            messagesQueryKey,
             (old: QueryData | undefined) => {
               if (!old) return { pages: [], pageParams: [] };
 
@@ -256,10 +275,7 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
     onError: (error, __, context) => {
       console.error("Mutation error:", error);
       setMessage(backupMessage.current);
-      queryClient.setQueryData(
-        ["messages", fileId.toString()],
-        context?.previousMessages
-      );
+      queryClient.setQueryData(messagesQueryKey, context?.previousMessages);
 
       toast({
         title: "Error sending message",
@@ -271,6 +287,9 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
       setIsLoading(false);
       queryClient.invalidateQueries({
         queryKey: ["messages", fileId.toString()],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations"],
       });
     },
   });
@@ -289,7 +308,9 @@ export const ChatContextProvider = ({ fileId, children }: Props) => {
         handleInputChange,
         isLoading,
         currentConversationId,
-        setCurrentConversationId,
+        setCurrentConversationId: selectConversation,
+        isNewThread,
+        startNewThread,
       }}
     >
       {children}

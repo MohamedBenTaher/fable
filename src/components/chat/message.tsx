@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 import { ExtendedMessage } from "@/types/message";
 import { Icons } from "../icons";
 import ReactMarkdown from "react-markdown";
-import { format } from "date-fns";
+import remarkGfm from "remark-gfm";
+import { FormattedDate } from "@/components/formatted-date";
 import { forwardRef } from "react";
 
 interface MessageProps {
@@ -52,6 +53,7 @@ const Message = forwardRef<HTMLDivElement, MessageProps>(
           >
             {typeof message?.text === "string" ? (
               <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
                 className={cn("prose prose-sm max-w-none", {
                   "prose-invert": message?.isUserMessage,
                   "dark:prose-invert": !message?.isUserMessage,
@@ -96,6 +98,23 @@ const Message = forwardRef<HTMLDivElement, MessageProps>(
                   h3: ({ children }) => (
                     <h3 className="mb-1 text-sm font-semibold">{children}</h3>
                   ),
+                  table: ({ children }) => (
+                    <div className="my-2 overflow-x-auto">
+                      <table className="w-full min-w-[16rem] border-collapse text-left text-sm">
+                        {children}
+                      </table>
+                    </div>
+                  ),
+                  th: ({ children }) => (
+                    <th className="border-b border-current/20 px-2 py-1.5 font-medium">
+                      {children}
+                    </th>
+                  ),
+                  td: ({ children }) => (
+                    <td className="border-b border-current/10 px-2 py-1.5 align-top">
+                      {children}
+                    </td>
+                  ),
                 }}
               >
                 {message?.text}
@@ -112,7 +131,10 @@ const Message = forwardRef<HTMLDivElement, MessageProps>(
                 "text-left": !message?.isUserMessage,
               })}
             >
-              {format(new Date(message?.createdAt ?? 0), "HH:mm")}
+              <FormattedDate
+                value={message?.createdAt ?? 0}
+                variant="time"
+              />
             </div>
           )}
         </div>

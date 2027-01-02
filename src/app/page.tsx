@@ -4,8 +4,11 @@ import { FableMark } from "@/components/logo";
 import Link from "next/link";
 import Image from "next/image";
 import { maxPdfSizeLabel } from "@/app-config";
+import { getCurrentUser } from "@/lib/session";
 
 export default async function Home() {
+  const user = await getCurrentUser();
+
   return (
     <>
       <MaxWidthWrapper className="pb-16 pt-16 sm:pt-24">
@@ -27,10 +30,10 @@ export default async function Home() {
                 Open the dashboard
               </Link>
               <Link
-                href="/sign-up"
+                href={user ? "/help-center" : "/sign-up"}
                 className={buttonVariants({ size: "lg", variant: "outline" })}
               >
-                Create an account
+                {user ? "Read the help center" : "Create an account"}
               </Link>
             </div>
           </div>

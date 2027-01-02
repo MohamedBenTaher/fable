@@ -5,8 +5,11 @@ import Messages from "@/components/chat/messages";
 import { ConversationList } from "./conversation-list";
 import { ChevronLeft, Loader2, XCircle } from "lucide-react";
 import Link from "next/link";
-import { buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { File } from "@/db/schema";
+import { useContext } from "react";
+import { ChatContext } from "./chat-context";
 
 interface ChatWrapperProps {
   file: File;
@@ -14,6 +17,13 @@ interface ChatWrapperProps {
 }
 
 const ChatWrapper = ({ file, isSubscribed }: ChatWrapperProps) => {
+  const {
+    currentConversationId,
+    setCurrentConversationId,
+    isNewThread,
+    startNewThread,
+  } = useContext(ChatContext);
+
   if (!file || file.status === "pending")
     return (
       <div className="relative flex min-h-full flex-col justify-between bg-background">
@@ -50,35 +60,32 @@ const ChatWrapper = ({ file, isSubscribed }: ChatWrapperProps) => {
     return (
       <div className="relative flex min-h-full flex-col justify-between bg-background">
         <div className="mb-28 flex flex-1 flex-col items-center justify-center px-6">
-          <div className="flex max-w-sm flex-col items-center gap-2 text-center">
-            <XCircle className="h-6 w-6 text-destructive" />
-            <h3 className="text-lg font-semibold">Could not process this PDF</h3>
-            <p className="text-sm text-muted-foreground">
+          <Alert variant="destructive" className="max-w-sm">
+            <XCircle className="h-4 w-4" />
+            <AlertTitle>Could not process this PDF</AlertTitle>
+            <AlertDescription>
               Processing failed for this document. Try uploading it again
               {isSubscribed ? "." : ", or use a smaller PDF."}
-            </p>
-            <Link
-              href="/dashboard"
-              className={buttonVariants({
-                variant: "secondary",
-                className: "mt-4",
-              })}
-            >
+            </AlertDescription>
+          </Alert>
+          <Button asChild variant="secondary" className="mt-4">
+            <Link href="/dashboard">
               <ChevronLeft className="mr-1.5 h-3 w-3" />
               Back
             </Link>
-          </div>
+          </Button>
         </div>
         <ChatInput isDisabled />
       </div>
     );
 
   return (
-    <div className="flex h-full flex-col bg-background">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       <ConversationList
-        fileId={file.id.toString()}
-        currentConversationId={null}
-        onConversationSelect={() => {}}
+        currentConversationId={currentConversationId}
+        isNewThread={isNewThread}
+        onConversationSelect={setCurrentConversationId}
+        onNewThread={startNewThread}
       />
 
       <div className="shrink-0 px-4 py-3 hairline-b">
@@ -91,7 +98,11 @@ const ChatWrapper = ({ file, isSubscribed }: ChatWrapperProps) => {
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden">
-        <Messages fileId={file.id.toString()} />
+        <Messages
+          fileId={file.id.toString()}
+          conversationId={currentConversationId}
+          isNewThread={isNewThread}
+        />
       </div>
 
       <div className="shrink-0 hairline-t bg-background">

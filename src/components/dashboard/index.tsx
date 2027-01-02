@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { User } from "@/db/schema";
 import FileListWrapper from "./file-list-wrapper";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default async function DashboardPage() {
   const user: User | null = (await getCurrentUser()) ?? null;
@@ -24,17 +26,17 @@ export default async function DashboardPage() {
 
         <Suspense
           fallback={
-            <div className="divide-y divide-border rounded-lg bg-card shadow-raised">
+            <Card className="divide-y divide-border overflow-hidden">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="flex items-center gap-4 px-4 py-5">
-                  <div className="h-10 w-10 rounded-md bg-muted" />
+                  <Skeleton className="h-10 w-10" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 w-48 rounded bg-muted" />
-                    <div className="h-3 w-32 rounded bg-muted" />
+                    <Skeleton className="h-4 w-48" />
+                    <Skeleton className="h-3 w-32" />
                   </div>
                 </div>
               ))}
-            </div>
+            </Card>
           }
         >
           <FileListWrapper userId={user.id} />
